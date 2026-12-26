@@ -1,0 +1,70 @@
+{
+  "classes": {
+    "warrior": {
+      "baseStats": {
+        "hpMax": 0,
+        "mpMax": 0,
+        "attack": 0,
+        "defense": 0,
+        "speed": 0
+      },
+      "growth": {
+        "hpPerLevel": 0,
+        "mpPerLevel": 0,
+        "attackPerLevel": 0,
+        "defensePerLevel": 0,
+        "speedPerLevel": 0
+      },
+      "skill": {
+        "manaCost": 0,
+        "powerMultiplier": 0,
+        "defenseIgnoreFraction": 0,
+        "healFraction": 0
+      }
+    },
+    "mage": {
+      "baseStats": {
+        "hpMax": 0,
+        "mpMax": 0,
+        "attack": 0,
+        "defense": 0,
+        "speed": 0
+      },
+      "growth": {
+        "hpPerLevel": 0,
+        "mpPerLevel": 0,
+        "attackPerLevel": 0,
+        "defensePerLevel": 0,
+        "speedPerLevel": 0
+      },
+      "skill": {
+        "manaCost": 0,
+        "powerMultiplier": 0,
+        "defenseIgnoreFraction": 0,
+        "healFraction": 0
+      }
+    },
+    "priest": {
+      "baseStats": {
+        "hpMax": 0,
+        "mpMax": 0,
+        "attack": 0,
+        "defense": 0,
+        "speed": 0
+      },
+      "growth": {
+        "hpPerLevel": 0,
+        "mpPerLevel": 0,
+        "attackPerLevel": 0,
+        "defensePerLevel": 0,
+        "speedPerLevel": 0
+      },
+      "skill": {
+        "manaCost": 0,
+        "powerMultiplier": 0,
+        "defenseIgnoreFraction": 0,
+        "healFraction": 0
+      }
+    }
+  }
+}

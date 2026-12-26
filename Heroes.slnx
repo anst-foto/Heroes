@@ -1,0 +1,35 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU"/>
+    <Platform Name="x64"/>
+    <Platform Name="x86"/>
+  </Configurations>
+  <Folder Name="/config/">
+    <File Path=".editorconfig"/>
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="README.md"/>
+    <File Path="CHANGELOG.md"/>
+    <File Path="TODO.md"/>
+    <File Path="docs/01-concept.md"/>
+    <File Path="docs/02-game-loop.md"/>
+    <File Path="docs/03-combat.md"/>
+    <File Path="docs/04-heroes.md"/>
+    <File Path="docs/05-enemies.md"/>
+    <File Path="docs/06-ui-tui.md"/>
+    <File Path="docs/07-save.md"/>
+    <File Path="docs/08-architecture.md"/>
+    <File Path="docs/09-mvp-plan.md"/>
+  </Folder>
+  <Folder Name="/git/">
+    <File Path=".gitignore"/>
+    <File Path=".gitattributes"/>
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Heroes.Cli/Heroes.Cli.csproj"/>
+    <Project Path="src/Heroes.Core/Heroes.Core.csproj"/>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Heroes.Core.Tests/Heroes.Core.Tests.csproj"/>
+  </Folder>
+</Solution>

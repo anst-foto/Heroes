@@ -1,0 +1,73 @@
+using System.Text.Json;
+
+using Heroes.Core.Balance;
+using Heroes.Core.Models;
+
+namespace Heroes.Core.Tests;
+
+public class BalanceConfigTests
+{
+    [Fact]
+    public void Load_MissingFile_ReturnsDefaultConfig()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"heroes-missing-{Guid.NewGuid():N}.json");
+
+        BalanceConfig config = BalanceConfig.Load(path);
+
+        Assert.Equal(new StatBlock(0, 0, 0, 0, 0), config.Classes.Warrior.BaseStats);
+        Assert.Equal(new StatGrowth(0, 0, 0, 0, 0), config.Classes.Mage.Growth);
+        Assert.NotNull(config.Classes.Priest.Skill);
+    }
+
+    [Fact]
+    public void Parse_ReadsClassParametersFromJson()
+    {
+        const string json = """
+                            {
+                              "classes": {
+                                "warrior": {
+                                  "baseStats": { "hpMax": 30, "mpMax": 5, "attack": 6, "defense": 4, "speed": 3 },
+                                  "growth": { "hpPerLevel": 5, "mpPerLevel": 1, "attackPerLevel": 2, "defensePerLevel": 1, "speedPerLevel": 1 },
+                                  "skill": { "manaCost": 3, "powerMultiplier": 1.5, "defenseIgnoreFraction": 0, "healFraction": 0 }
+                                }
+                              }
+                            }
+                            """;
+
+        BalanceConfig config = BalanceConfig.Parse(json);
+
+        Assert.Equal(new StatBlock(30, 5, 6, 4, 3), config.Classes.Warrior.BaseStats);
+        Assert.Equal(new StatGrowth(5, 1, 2, 1, 1), config.Classes.Warrior.Growth);
+        Assert.Equal(3, config.Classes.Warrior.Skill.ManaCost);
+        Assert.Equal(1.5, config.Classes.Warrior.Skill.PowerMultiplier);
+        Assert.Equal(new StatBlock(0, 0, 0, 0, 0), config.Classes.Mage.BaseStats);
+    }
+
+    [Fact]
+    public void Load_ExistingFile_ReadsValues()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"heroes-balance-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(
+                path,
+                """{ "classes": { "priest": { "skill": { "manaCost": 4, "healFraction": 0.3 } } } }""");
+
+            BalanceConfig config = BalanceConfig.Load(path);
+
+            Assert.Equal(4, config.Classes.Priest.Skill.ManaCost);
+            Assert.Equal(0.3, config.Classes.Priest.Skill.HealFraction);
+            Assert.Equal(new StatBlock(0, 0, 0, 0, 0), config.Classes.Warrior.BaseStats);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Parse_InvalidJson_ThrowsJsonException()
+    {
+        Assert.ThrowsAny<JsonException>(() => BalanceConfig.Parse("{"));
+    }
+}

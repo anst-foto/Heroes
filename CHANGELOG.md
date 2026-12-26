@@ -12,3 +12,4 @@
 - `.gitignore` и `.gitattributes` (шаблоны `dotnet new`).
 - `.editorconfig` (шаблон `dotnet new editorconfig`).
 - `TODO.md` — этапы MVP и открытые задачи.
+- Лицензия GNU GPL v3 (`LICENSE`) и её неофициальный русский перевод (`LICENSE.ru.txt`), правообладатель — Starinin Andrey.

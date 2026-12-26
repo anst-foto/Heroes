@@ -22,4 +22,4 @@
 
 - [x] `.gitignore` и `.gitattributes`
 - [x] `.editorconfig`
-- [ ] Лицензия (`LICENSE`)
+- [x] Лицензия GNU GPL v3 (`LICENSE`)

@@ -4,5 +4,5 @@ namespace Heroes.Core.Models;
 public enum SkillKind
 {
     Damage,
-    Heal,
+    Heal
 }

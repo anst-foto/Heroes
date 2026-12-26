@@ -38,7 +38,7 @@ public static class HeroClassCatalog
                 "Выживание за счёт лечения",
                 "Восстанавливает HP навыком; урон наносит базовой атакой.",
                 "Исцеление",
-                SkillKind.Heal),
+                SkillKind.Heal)
         ];
     }
 
@@ -51,7 +51,7 @@ public static class HeroClassCatalog
         string skillName,
         SkillKind skillKind)
     {
-        var skill = classBalance.Skill;
+        SkillBalance skill = classBalance.Skill;
 
         return new HeroClassDefinition(
             id,

@@ -1,11 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Heroes.Core\Heroes.Core.csproj" />
+    <ProjectReference Include="..\Heroes.Core\Heroes.Core.csproj"/>
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="balance.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="balance.json" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 
   <PropertyGroup>

@@ -1,16 +1,17 @@
 ﻿using System.Text;
 using System.Text.Json;
+
 using Heroes.Core.Balance;
 using Heroes.Core.Models;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-var balancePath = Path.Combine(AppContext.BaseDirectory, BalanceConfig.FileName);
+string balancePath = Path.Combine(AppContext.BaseDirectory, BalanceConfig.FileName);
 
 try
 {
-    var balance = BalanceConfig.Load(balancePath);
-    var classes = HeroClassCatalog.All(balance);
+    BalanceConfig balance = BalanceConfig.Load(balancePath);
+    IReadOnlyList<HeroClassDefinition> classes = HeroClassCatalog.All(balance);
 
     Console.WriteLine("Герои — каркас решения (этап 1).");
     Console.WriteLine("Классы героя: " + string.Join(", ", classes.Select(c => c.Name)));

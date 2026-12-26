@@ -5,5 +5,5 @@ public enum HeroClassId
 {
     Warrior,
     Mage,
-    Priest,
+    Priest
 }

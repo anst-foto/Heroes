@@ -14,7 +14,7 @@ public sealed class BalanceConfig
     {
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
+        AllowTrailingCommas = true
     };
 
     public ClassesBalance Classes { get; init; } = new();
@@ -27,12 +27,7 @@ public sealed class BalanceConfig
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-        if (!File.Exists(path))
-        {
-            return new BalanceConfig();
-        }
-
-        return Parse(File.ReadAllText(path));
+        return !File.Exists(path) ? new BalanceConfig() : Parse(File.ReadAllText(path));
     }
 
     /// <summary>Разбирает JSON конфигурации; пустой результат считается ошибкой формата.</summary>
@@ -41,6 +36,6 @@ public sealed class BalanceConfig
         ArgumentNullException.ThrowIfNull(json);
 
         return JsonSerializer.Deserialize<BalanceConfig>(json, SerializerOptions)
-            ?? throw new JsonException("Файл параметров баланса пуст или имеет неверный формат.");
+               ?? throw new JsonException("Файл параметров баланса пуст или имеет неверный формат.");
     }
 }

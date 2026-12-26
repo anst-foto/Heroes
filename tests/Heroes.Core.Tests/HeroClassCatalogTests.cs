@@ -8,17 +8,17 @@ public class HeroClassCatalogTests
     [Fact]
     public void All_ReturnsThreeFixedClassesInOrder()
     {
-        var classes = HeroClassCatalog.All(new BalanceConfig());
+        IReadOnlyList<HeroClassDefinition> classes = HeroClassCatalog.All(new BalanceConfig());
 
         Assert.Equal(
-            new[] { HeroClassId.Warrior, HeroClassId.Mage, HeroClassId.Priest },
+            [HeroClassId.Warrior, HeroClassId.Mage, HeroClassId.Priest],
             classes.Select(c => c.Id));
-        Assert.Equal(new[] { "Воин", "Маг", "Жрец" }, classes.Select(c => c.Name));
+        Assert.Equal(["Воин", "Маг", "Жрец"], classes.Select(c => c.Name));
         Assert.Equal(
-            new[] { "Тяжёлый удар", "Огненный шар", "Исцеление" },
+            ["Тяжёлый удар", "Огненный шар", "Исцеление"],
             classes.Select(c => c.Skill.Name));
         Assert.Equal(
-            new[] { SkillKind.Damage, SkillKind.Damage, SkillKind.Heal },
+            [SkillKind.Damage, SkillKind.Damage, SkillKind.Heal],
             classes.Select(c => c.Skill.Kind));
     }
 
@@ -26,19 +26,19 @@ public class HeroClassCatalogTests
     public void All_TakesNumericParametersFromBalance()
     {
         const string json = """
-        {
-          "classes": {
-            "mage": {
-              "baseStats": { "hpMax": 18, "mpMax": 15, "attack": 4, "defense": 1, "speed": 4 },
-              "growth": { "hpPerLevel": 2, "mpPerLevel": 3, "attackPerLevel": 1, "defensePerLevel": 0, "speedPerLevel": 1 },
-              "skill": { "manaCost": 5, "powerMultiplier": 1.7, "defenseIgnoreFraction": 0.25, "healFraction": 0 }
-            }
-          }
-        }
-        """;
-        var balance = BalanceConfig.Parse(json);
+                            {
+                              "classes": {
+                                "mage": {
+                                  "baseStats": { "hpMax": 18, "mpMax": 15, "attack": 4, "defense": 1, "speed": 4 },
+                                  "growth": { "hpPerLevel": 2, "mpPerLevel": 3, "attackPerLevel": 1, "defensePerLevel": 0, "speedPerLevel": 1 },
+                                  "skill": { "manaCost": 5, "powerMultiplier": 1.7, "defenseIgnoreFraction": 0.25, "healFraction": 0 }
+                                }
+                              }
+                            }
+                            """;
+        BalanceConfig balance = BalanceConfig.Parse(json);
 
-        var mage = HeroClassCatalog.All(balance).Single(c => c.Id == HeroClassId.Mage);
+        HeroClassDefinition mage = HeroClassCatalog.All(balance).Single(c => c.Id == HeroClassId.Mage);
 
         Assert.Equal(new StatBlock(18, 15, 4, 1, 4), mage.BaseStats);
         Assert.Equal(new StatGrowth(2, 3, 1, 0, 1), mage.Growth);

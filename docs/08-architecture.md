@@ -14,7 +14,7 @@
 ## Структура решения
 
 ```
-Heroes.sln
+Heroes.slnx
 ├─ src\
 │  ├─ Heroes.Core\                 (библиотека классов, домен)
 │  │  ├─ Models\                   StatBlock, HeroClassDefinition, SkillDefinition, Hero, Enemy, CombatState, ...
@@ -94,7 +94,7 @@ Heroes.sln
 ## Запуск, сборка, тестирование
 
 - Запуск: `dotnet run --project src/Heroes.Cli`
-- Сборка: `dotnet build Heroes.sln`
+- Сборка: `dotnet build Heroes.slnx`
 - Тесты: `dotnet test` (xUnit)
 - Публикация: `dotnet publish src/Heroes.Cli -c Release` (framework-dependent; self-contained — при необходимости).
 

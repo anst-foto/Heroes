@@ -80,5 +80,62 @@
   "experience": {
     "baseXp": 0,
     "stepXp": 0
+  },
+  "enemies": {
+    "firstKWavesSkeletonOnly": 0,
+    "skeletonWeight": 0,
+    "wolfWeight": 0,
+    "golemWeight": 0,
+    "skeleton": {
+      "baseStats": {
+        "hpMax": 0,
+        "mpMax": 0,
+        "attack": 0,
+        "defense": 0,
+        "speed": 0
+      },
+      "growth": {
+        "hpPerWave": 0,
+        "attackPerWave": 0,
+        "defensePerWave": 0,
+        "speedPerWave": 0
+      },
+      "baseXp": 0,
+      "xpPerWave": 0
+    },
+    "wolf": {
+      "baseStats": {
+        "hpMax": 0,
+        "mpMax": 0,
+        "attack": 0,
+        "defense": 0,
+        "speed": 0
+      },
+      "growth": {
+        "hpPerWave": 0,
+        "attackPerWave": 0,
+        "defensePerWave": 0,
+        "speedPerWave": 0
+      },
+      "baseXp": 0,
+      "xpPerWave": 0
+    },
+    "golem": {
+      "baseStats": {
+        "hpMax": 0,
+        "mpMax": 0,
+        "attack": 0,
+        "defense": 0,
+        "speed": 0
+      },
+      "growth": {
+        "hpPerWave": 0,
+        "attackPerWave": 0,
+        "defensePerWave": 0,
+        "speedPerWave": 0
+      },
+      "baseXp": 0,
+      "xpPerWave": 0
+    }
   }
 }

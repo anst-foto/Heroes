@@ -101,6 +101,38 @@ public class BalanceConfigTests
     }
 
     [Fact]
+    public void Parse_ReadsEnemyParameters()
+    {
+        const string json = """
+                            {
+                              "enemies": {
+                                "firstKWavesSkeletonOnly": 2,
+                                "skeletonWeight": 1,
+                                "wolfWeight": 2,
+                                "golemWeight": 1,
+                                "skeleton": {
+                                  "baseStats": { "hpMax": 30, "mpMax": 0, "attack": 6, "defense": 3, "speed": 4 },
+                                  "growth": { "hpPerWave": 8, "attackPerWave": 2, "defensePerWave": 1, "speedPerWave": 0 },
+                                  "baseXp": 10,
+                                  "xpPerWave": 3
+                                }
+                              }
+                            }
+                            """;
+
+        BalanceConfig config = BalanceConfig.Parse(json);
+
+        Assert.Equal(2, config.Enemies.FirstKWavesSkeletonOnly);
+        Assert.Equal(1, config.Enemies.SkeletonWeight);
+        Assert.Equal(2, config.Enemies.WolfWeight);
+        Assert.Equal(1, config.Enemies.GolemWeight);
+        Assert.Equal(new StatBlock(30, 0, 6, 3, 4), config.Enemies.Skeleton.BaseStats);
+        Assert.Equal(new EnemyStatGrowth(8, 2, 1, 0), config.Enemies.Skeleton.Growth);
+        Assert.Equal(10, config.Enemies.Skeleton.BaseXp);
+        Assert.Equal(3, config.Enemies.Skeleton.XpPerWave);
+    }
+
+    [Fact]
     public void Parse_InvalidJson_ThrowsJsonException()
     {
         Assert.ThrowsAny<JsonException>(() => BalanceConfig.Parse("{"));

@@ -34,6 +34,9 @@ Heroes.slnx
    └─ Heroes.Core.Tests\           unit-тесты домена
 ```
 
+Сейчас реализованы `Models\`, `Balance\`, `Combat\`, `Progression\`, `Arena\` и `Randomness\` в `Heroes.Core` и
+`Program.cs` в `Heroes.Cli`; каталоги `Saving\`, `App\`, `Tui\` и `Screens\` — план этапов 5–7.
+
 ## Слои и зависимости
 
 - **`Heroes.Core`** не знает о UI и вводе-выводе консоли. Зависимости направлены внутрь: домен не ссылается на
@@ -54,15 +57,16 @@ Heroes.slnx
 - `StatBlock` — HP max, MP max, Атака, Защита, Скорость; приросты по уровням (`StatGrowth`).
 - `HeroClassDefinition` — id (`Warrior`, `Mage`, `Priest`), имя, описание, роль, базовый `StatBlock`, приросты,
   `SkillDefinition`.
-- `SkillDefinition` — id, имя, стоимость MP, тип эффекта (`Damage`, `Heal`), параметры (множитель / доля игнорирования
+- `SkillDefinition` — имя, стоимость MP, тип эффекта (`Damage`, `Heal`), параметры (множитель / доля игнорирования
   Защиты / доля лечения).
 - `Hero` — класс, уровень, XP, порог XP, `StatBlock`, текущие HP/MP, запас зелий маны.
-- `EnemyType` / `Enemy` — тип (Скелет, Волк, Голем), масштабированный `StatBlock`, текущее HP.
-- `CombatState` — герой, враг, номер волны, счётчики/порядок хода, лог боя, состояние завершения
-  (идёт/победа/поражение).
-- `CombatAction` (enum: `Attack`, `Skill`, `ManaPotion`) и `ActionResult` (записи лога, изменение HP/MP/запаса, флаг
-  окончания боя).
-- `BattleEncounter` — номер волны, тип врага, `rngSeed`.
+- `EnemyTypeDefinition` / `EnemyTypeId` / `EnemyStatGrowth` / `Enemy` — тип (Скелет, Волк, Голем), масштабированный
+  `StatBlock`, текущее HP.
+- `CombatState` — герой, враг, `BalanceConfig`, чей ход (`CurrentActor`), лог боя, состояние завершения
+  (идёт/победа/поражение); номер волны и seed хранятся в `BattleEncounter`.
+- `CombatAction` (enum: `Attack`, `Skill`, `ManaPotion`) и `ActionResult` (записи лога, флаг окончания боя и статус);
+  изменения HP/MP/запаса фиксируются в `CombatLogEntry`.
+- `BattleEncounter` — номер волны, тип врага, `rngSeed`, награда опытом и созданный враг.
 - `RunState` — состояние забега между боями: `Hero`, номер волны, число побеждённых волн.
 - `BalanceConfig` — все параметры (таблица ниже).
 - `IRandom` / `SeededRandom` — воспроизводимая случайность; seed сохраняется в снимке «до боя».
@@ -81,7 +85,7 @@ Heroes.slnx
 | Бой    | `k_атаки`, `k_защиты`, `min_урон`                                                                                                                                          |
 | Зелья  | восстановление MP за зелье, стартовый запас, лимит запаса                                                                                                                  |
 | Опыт   | `baseXp`, `stepXp` в `XP_next(level) = baseXp + stepXp × (level − 1)`; XP за врага и рост с волной                                                                                                   |
-| Враги  | базовые статы трёх типов, способ и коэффициенты масштабирования, K первых волн, веса типов                                                                                 |
+| Враги  | базовые статы, приросты за волну и опыт трёх типов (линейно), K первых волн, веса типов                                                                                 |
 | UI     | число строк лога N                                                                                                                                                         |
 
 Фиксированные правила MVP (не параметры): после победы HP и MP восстанавливаются полностью, запас зелий пополняется на 1

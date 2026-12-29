@@ -19,6 +19,10 @@ public sealed class BalanceConfig
 
     public ClassesBalance Classes { get; init; } = new();
 
+    public CombatBalance Combat { get; init; } = new();
+
+    public PotionsBalance Potions { get; init; } = new();
+
     /// <summary>
     /// Загружает конфигурацию из JSON-файла. Если файла нет, возвращает значения по умолчанию;
     /// ошибки формата JSON пробрасываются как <see cref="JsonException"/>.

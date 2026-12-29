@@ -66,6 +66,26 @@ public class BalanceConfigTests
     }
 
     [Fact]
+    public void Parse_ReadsCombatAndPotionParameters()
+    {
+        const string json = """
+                            {
+                              "combat": { "attackFactor": 1.2, "defenseFactor": 0.8, "minDamage": 3 },
+                              "potions": { "manaRestore": 6, "startingStock": 2, "maxStock": 5 }
+                            }
+                            """;
+
+        BalanceConfig config = BalanceConfig.Parse(json);
+
+        Assert.Equal(1.2, config.Combat.AttackFactor);
+        Assert.Equal(0.8, config.Combat.DefenseFactor);
+        Assert.Equal(3, config.Combat.MinDamage);
+        Assert.Equal(6, config.Potions.ManaRestore);
+        Assert.Equal(2, config.Potions.StartingStock);
+        Assert.Equal(5, config.Potions.MaxStock);
+    }
+
+    [Fact]
     public void Parse_InvalidJson_ThrowsJsonException()
     {
         Assert.ThrowsAny<JsonException>(() => BalanceConfig.Parse("{"));

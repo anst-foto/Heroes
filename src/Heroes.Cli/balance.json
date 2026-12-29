@@ -66,5 +66,15 @@
         "healFraction": 0
       }
     }
+  },
+  "combat": {
+    "attackFactor": 0,
+    "defenseFactor": 0,
+    "minDamage": 0
+  },
+  "potions": {
+    "manaRestore": 0,
+    "startingStock": 0,
+    "maxStock": 0
   }
 }

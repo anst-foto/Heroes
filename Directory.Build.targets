@@ -1,0 +1,25 @@
+<Project>
+
+  <!--
+    Автоматическая установка git-хуков Husky.Net перед сборкой:
+    dotnet tool restore + dotnet husky install (один раз — по stamp-файлу).
+    В CI отключается переменной окружения HUSKY=0.
+  -->
+  <PropertyGroup>
+    <HuskyRoot Condition="'$(HuskyRoot)' == ''">$(MSBuildThisFileDirectory)</HuskyRoot>
+  </PropertyGroup>
+
+  <Target Name="Husky" BeforeTargets="BeforeBuild" Condition="'$(HUSKY)' != 0"
+          Inputs="$(HuskyRoot)dotnet-tools.json"
+          Outputs="$(HuskyRoot).husky/_/install.stamp">
+    <Exec Command="dotnet tool restore" StandardOutputImportance="Low" StandardErrorImportance="High"/>
+    <Exec Command="dotnet husky install" StandardOutputImportance="Low" StandardErrorImportance="High"
+          WorkingDirectory="$(HuskyRoot)"/>
+    <Touch Files="$(HuskyRoot).husky/_/install.stamp" AlwaysCreate="true"
+           Condition="Exists('$(HuskyRoot).husky/_')"/>
+    <ItemGroup>
+      <FileWrites Include="$(HuskyRoot).husky/_/install.stamp"/>
+    </ItemGroup>
+  </Target>
+
+</Project>

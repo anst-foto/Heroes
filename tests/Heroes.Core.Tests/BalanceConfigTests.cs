@@ -86,6 +86,21 @@ public class BalanceConfigTests
     }
 
     [Fact]
+    public void Parse_ReadsExperienceParameters()
+    {
+        const string json = """
+                            {
+                              "experience": { "baseXp": 10, "stepXp": 5 }
+                            }
+                            """;
+
+        BalanceConfig config = BalanceConfig.Parse(json);
+
+        Assert.Equal(10, config.Experience.BaseXp);
+        Assert.Equal(5, config.Experience.StepXp);
+    }
+
+    [Fact]
     public void Parse_InvalidJson_ThrowsJsonException()
     {
         Assert.ThrowsAny<JsonException>(() => BalanceConfig.Parse("{"));

@@ -76,5 +76,9 @@
     "manaRestore": 0,
     "startingStock": 0,
     "maxStock": 0
+  },
+  "experience": {
+    "baseXp": 0,
+    "stepXp": 0
   }
 }

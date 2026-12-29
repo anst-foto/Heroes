@@ -23,6 +23,8 @@ public sealed class BalanceConfig
 
     public PotionsBalance Potions { get; init; } = new();
 
+    public ExperienceBalance Experience { get; init; } = new();
+
     /// <summary>
     /// Загружает конфигурацию из JSON-файла. Если файла нет, возвращает значения по умолчанию;
     /// ошибки формата JSON пробрасываются как <see cref="JsonException"/>.

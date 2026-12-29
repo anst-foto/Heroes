@@ -28,6 +28,15 @@ public sealed class Hero
     /// <summary>Имя героя для лога и интерфейса — название класса.</summary>
     public string Name => Class.Name;
 
+    /// <summary>Уровень героя; начинается с 1.</summary>
+    public int Level { get; set; } = 1;
+
+    /// <summary>Накопленный опыт в пределах текущего уровня.</summary>
+    public int Xp { get; set; }
+
+    /// <summary>Сколько опыта нужно для перехода на следующий уровень.</summary>
+    public int XpToNext { get; set; }
+
     /// <summary>Максимальные характеристики героя.</summary>
     public StatBlock Stats { get; set; }
 

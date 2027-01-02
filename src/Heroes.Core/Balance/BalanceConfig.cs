@@ -27,6 +27,8 @@ public sealed class BalanceConfig
 
     public EnemiesBalance Enemies { get; init; } = new();
 
+    public UiBalance Ui { get; init; } = new();
+
     /// <summary>
     /// Загружает конфигурацию из JSON-файла. Если файла нет, возвращает значения по умолчанию;
     /// ошибки формата JSON пробрасываются как <see cref="JsonException"/>.

@@ -28,17 +28,17 @@ Heroes.slnx
 │     ├─ Program.cs                точка входа, загрузка balance.json, верхнеуровневая обработка ошибок
 │     ├─ App\                      CliApplication, GameLoop, GameController, AppScreen — цикл и переходы между экранами
 │     ├─ Tui\                      ITerminal, AnsiTerminal, Canvas, AnsiRenderer, AnsiStyle, AnsiColor, AnsiSequences
-│     └─ Screens\                  MainMenuScreen, ClassSelectScreen, HeroCardScreen, MessageScreen, TooSmallScreen,
-│                                  ScreenLayout; далее (этап 6+) — BattleScreen, RewardScreen, DefeatScreen,
-│                                  SlotsScreen, RecordsScreen, ConfirmDialog
+│     └─ Screens\                  MainMenuScreen, ClassSelectScreen, BattleScreen, RewardScreen, DefeatScreen,
+│                                  PauseScreen, ConfirmDialogScreen, MessageScreen, TooSmallScreen, ScreenLayout;
+│                                  далее (этап 7) — SlotsScreen, RecordsScreen
 └─ tests\
    ├─ Heroes.Core.Tests\           unit-тесты домена
    └─ Heroes.Cli.Tests\            тесты TUI, навигации и цикла приложения (FakeTerminal, TestKeys)
 ```
 
 Сейчас реализованы `Models\`, `Balance\`, `Combat\`, `Progression\`, `Arena\` и `Randomness\` в `Heroes.Core`;
-в `Heroes.Cli` — `Program.cs`, TUI-каркас (`Tui\`), экраны этапа 5 (`Screens\`) и навигация (`App\`).
-Каталоги `Saving\` и экраны боя, награды, поражения, слотов и рекордов — план этапов 6–7.
+в `Heroes.Cli` — `Program.cs`, TUI-каркас (`Tui\`), экраны меню, выбора класса, боя, награды, поражения и паузы
+(`Screens\`) и игровой цикл (`App\`). Каталог `Saving\` и экраны слотов и рекордов — план этапа 7.
 
 ## Слои и зависимости
 
@@ -46,8 +46,11 @@ Heroes.slnx
   `Heroes.Cli`.
 - **`Heroes.Cli`** делится на:
     - Presentation: `Tui` (терминал, рендер, ввод) и `Screens` (состав экранов);
-    - Application: `GameController`/`AppLoop` — хранит текущее состояние приложения (какой экран активен, активный
-      забег), вызывает сервисы Core и сервисы сохранения, принимает решения о переходах.
+    - Application: `CliApplication`, `GameLoop`, `GameController` — владеет терминалом, опрашивает ввод и рисует кадры,
+      хранит текущее состояние приложения (какой экран активен, активный забег, бой, награду), вызывает сервисы Core и
+      сервисы сохранения, принимает решения о переходах. До этапа 7 состояние героя на начало боя и итог победы
+      хранятся в памяти `GameController` (`HeroState`, `BattleSnapshot`, `RewardSummary`); на этапе 7 их заменит
+      `SaveService`.
 - **Сервисы Core**: `CombatEngine`, `ProgressionService`, `ArenaService`, `SaveService`, `RecordService` — простые
   классы с явными зависимостями (через конструктор: `BalanceConfig`, `IRandom`, путь к каталогу данных, часы/время).
   DI-контейнер не используется (YAGNI).
@@ -70,15 +73,16 @@ Heroes.slnx
 - `CombatAction` (enum: `Attack`, `Skill`, `ManaPotion`) и `ActionResult` (записи лога, флаг окончания боя и статус);
   изменения HP/MP/запаса фиксируются в `CombatLogEntry`.
 - `BattleEncounter` — номер волны, тип врага, `rngSeed`, награда опытом и созданный враг.
-- `RunState` — состояние забега между боями: `Hero`, номер волны, число побеждённых волн.
+- `RunState` — состояние забега между боями: `Hero`, номер волны, число побеждённых волн (план этапа 7; до этого
+  состояние забега и снимок начала боя живут в `GameController`).
 - `BalanceConfig` — все параметры (таблица ниже).
 - `IRandom` / `SeededRandom` — воспроизводимая случайность; seed сохраняется в снимке «до боя».
 - `SaveData`, `RecordsData` — структуры сериализации ([07-save.md](07-save.md)).
 
 ## Параметры баланса (`BalanceConfig`)
 
-Все числовые значения собраны в одном месте и не разбросаны по логике. Значения заполняются на этапе 8 плана
-([09-mvp-plan.md](09-mvp-plan.md)).
+Все числовые значения собраны в одном месте и не разбросаны по логике. В `balance.json` с этапа 6 стоят временные
+рабочие числа для проверки игры; окончательная калибровка — на этапе 8 плана ([09-mvp-plan.md](09-mvp-plan.md)).
 
 Группы параметров:
 
@@ -89,7 +93,7 @@ Heroes.slnx
 | Зелья  | восстановление MP за зелье, стартовый запас, лимит запаса                                                                                                                  |
 | Опыт   | `baseXp`, `stepXp` в `XP_next(level) = baseXp + stepXp × (level − 1)`; XP за врага и рост с волной                                                                                                   |
 | Враги  | базовые статы, приросты за волну и опыт трёх типов (линейно), K первых волн, веса типов                                                                                 |
-| UI     | число строк лога N                                                                                                                                                         |
+| UI     | число строк лога боя N (`ui.battleLogLines`)                                                                                                                               |
 
 Фиксированные правила MVP (не параметры): после победы HP и MP восстанавливаются полностью, запас зелий пополняется на 1
 до лимита; урон детерминирован (без разброса и критов); дополнительного хода нет; минимальный размер терминала — 80×24;
@@ -106,7 +110,7 @@ Heroes.slnx
   восстановление в `Dispose` (а `CliApplication` владеет терминалом через `using`).
 - **`Canvas` / `AnsiRenderer`** — буфер кадра (символ и `AnsiStyle` на ячейку): `Write`, `DrawBox`, `FillRect`,
   `ToPlainText` (для тестов); рендер собирает один кадр с абсолютным позиционированием строк и сбросом стиля в одну
-  запись в консоль. Полосы прогресса появятся на этапе 6.
+  запись в консоль. Полосы HP/MP рисуются на экране боя (`BattleScreen`).
 - **Ввод** — `ITerminal.ReadKey()` (`Console.ReadKey(intercept: true)`), разбор стрелок, Enter/Space, Esc, цифр и
   Ctrl+C в `GameController` (`IsCtrlC`).
 - **Цикл** (`GameLoop`): опросить размер и ввод → отрисовать кадр целиком при необходимости → повторить; при окне
@@ -117,8 +121,8 @@ Heroes.slnx
 
 ## Обработка ошибок
 
-- На верхнем уровне `Program`/`AppLoop`: перехват необработанных исключений, восстановление терминала, сообщение об
-  ошибке в обычном режиме, ненулевой код возврата.
+- На верхнем уровне `Program`/`CliApplication`: перехват необработанных исключений, восстановление терминала, сообщение
+  об ошибке в обычном режиме, ненулевой код возврата.
 - Ошибки файлов сохранения (нет прав, повреждённый JSON, несовместимая версия) не завершают игру: сообщение на экране и
   возврат к предыдущему экрану.
 - Ctrl+C и закрытие окна терминала обрабатываются штатно (восстановление терминала).
@@ -138,10 +142,10 @@ Heroes.slnx
   файлов, рекорды, откат к снимку «до боя».
 - Детерминизм: через `SeededRandom` и seed в снимке «до боя».
 - TUI и приложение (`Heroes.Cli.Tests`): последовательности ANSI и стили, рамки и перенос текста, рендер экранов,
-  навигация `GameController` (меню, выбор класса, карточка героя, заглушки, Ctrl+C), цикл `GameLoop` и заглушка
-  80×24 на `FakeTerminal`.
-- Ручные сценарии по чек-листу приёмки ([09-mvp-plan.md](09-mvp-plan.md)): запуск в Windows Terminal, навигация,
-  восстановление терминала при выходе и Ctrl+C.
+  навигация `GameController` (меню, выбор класса, бой, пауза, подтверждение, награда, поражение, заглушки, Ctrl+C),
+  лимит записей лога, цикл `GameLoop` и заглушка 80×24 на `FakeTerminal`.
+- Ручные сценарии по чек-листу приёмки ([09-mvp-plan.md](09-mvp-plan.md)): запуск в Windows Terminal, бой, награда,
+  переход к следующей волне, пауза, поражение и повтор боя, восстановление терминала при выходе и Ctrl+C.
 
 ## Кроссплатформенность
 

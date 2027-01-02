@@ -8,7 +8,7 @@ internal static class SaveFormat
 {
     public const int SchemaVersion = 1;
 
-    public const string GameVersion = "0.1.0";
+    public const string GameVersion = "0.1.1";
 
     public static readonly JsonSerializerOptions Options = CreateOptions();
 

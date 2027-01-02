@@ -5,8 +5,13 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-02
+
 ### Добавлено
 
+- Иконка игры в стиле пиксель-арт (`docs/assets/heroes-icon-1024.png`, `docs/assets/heroes-icon.ico`): встроена в
+  исполняемый файл `Heroes.Cli` (`ApplicationIcon`), добавлена в README и на сайт документации DocFX (логотип, фавикон
+  и публикуемые ресурсы).
 - XML-документация публичного API `Heroes.Core`: включено формирование XML-файла (`GenerateDocumentationFile`),
   добавлены комментарии ко всем публичным типам и членам (`summary`, `param`, `returns`).
 - DocFX 2.82.0 как локальный инструмент (`dotnet-tools.json`), конфигурация `docs/docfx.json`, `docs/toc.yml` и
@@ -61,5 +66,6 @@
 - Пункты главного меню «Продолжить», «Загрузить» и «Рекорды» реализованы вместо заглушек; «Продолжить» недоступен без
   снимка «после боя».
 
-[Unreleased]: https://github.com/anst-foto/Heroes/compare/v0.1.0...develop
+[Unreleased]: https://github.com/anst-foto/Heroes/compare/v0.1.1...develop
+[0.1.1]: https://github.com/anst-foto/Heroes/releases/tag/v0.1.1
 [0.1.0]: https://github.com/anst-foto/Heroes/releases/tag/v0.1.0

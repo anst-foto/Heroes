@@ -2,7 +2,7 @@ using Heroes.Cli.Tui;
 
 namespace Heroes.Cli.Screens;
 
-/// <summary>Экран-заглушка с сообщением и возвратом в меню (Этап 7: сохранения и рекорды).</summary>
+/// <summary>Экран сообщения с возвратом на предыдущий экран.</summary>
 public static class MessageScreen
 {
     public static Canvas Render(int width, int height, string title, string message, string? hint = null)

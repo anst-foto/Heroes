@@ -290,6 +290,35 @@ public class SaveFlowTests
     }
 
     [Fact]
+    public void SaveToCorruptedSlot_RequiresConfirmationAndOverwrites()
+    {
+        string root = TestGame.CreateTempDirectory();
+        SaveRepository repository = TestGame.CreateSaveRepository(root);
+        GameController controller = TestGame.CreateController(dataDirectory: root);
+        WinFirstWave(controller);
+        Directory.CreateDirectory(repository.SavesDirectory);
+        File.WriteAllText(repository.GetPath(SaveSlot.Manual1), "{");
+
+        controller.HandleKey(TestKeys.Digit('2'));
+
+        Assert.Equal(AppScreen.Slots, controller.CurrentScreen);
+        Assert.Contains("Занято (повреждено:", RenderText(controller));
+
+        controller.HandleKey(TestKeys.Digit('1'));
+        Assert.Equal(AppScreen.Slots, controller.CurrentScreen);
+        Assert.Contains("Перезаписать Слот 1?", RenderText(controller));
+
+        controller.HandleKey(TestKeys.Right);
+        controller.HandleKey(TestKeys.Enter);
+
+        Assert.Equal(AppScreen.Message, controller.CurrentScreen);
+        Assert.Contains("Сохранение записано", RenderText(controller));
+        SlotInfo saved = repository.ReadSlot(SaveSlot.Manual1);
+        Assert.True(saved.HasData);
+        Assert.Equal(2, saved.Data!.Run.Wave);
+    }
+
+    [Fact]
     public void RecordsScreen_ShowsEmptyAndBestRecords_AndHandlesCorruption()
     {
         string root = TestGame.CreateTempDirectory();

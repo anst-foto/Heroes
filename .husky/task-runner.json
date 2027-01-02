@@ -1,0 +1,29 @@
+{
+  "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
+  "tasks": [
+    {
+      "name": "commit-message-linter",
+      "group": "commit-msg",
+      "command": "dotnet",
+      "args": ["husky", "exec", ".husky/scripts/commit-lint.csx", "--args", "${args}"]
+    },
+    {
+      "name": "build",
+      "group": "pre-commit",
+      "command": "dotnet",
+      "args": ["build", "Heroes.slnx", "--nologo"]
+    },
+    {
+      "name": "format-check",
+      "group": "pre-commit",
+      "command": "dotnet",
+      "args": ["format", "Heroes.slnx", "--verify-no-changes"]
+    },
+    {
+      "name": "tests",
+      "group": "pre-push",
+      "command": "dotnet",
+      "args": ["test", "Heroes.slnx", "--nologo"]
+    }
+  ]
+}

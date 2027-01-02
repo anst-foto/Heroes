@@ -1,0 +1,144 @@
+{
+  "classes": {
+    "warrior": {
+      "baseStats": {
+        "hpMax": 40,
+        "mpMax": 8,
+        "attack": 9,
+        "defense": 6,
+        "speed": 5
+      },
+      "growth": {
+        "hpPerLevel": 6,
+        "mpPerLevel": 1,
+        "attackPerLevel": 2,
+        "defensePerLevel": 1,
+        "speedPerLevel": 1
+      },
+      "skill": {
+        "manaCost": 2,
+        "powerMultiplier": 1.5,
+        "defenseIgnoreFraction": 0,
+        "healFraction": 0
+      }
+    },
+    "mage": {
+      "baseStats": {
+        "hpMax": 32,
+        "mpMax": 22,
+        "attack": 11,
+        "defense": 3,
+        "speed": 6
+      },
+      "growth": {
+        "hpPerLevel": 4,
+        "mpPerLevel": 1,
+        "attackPerLevel": 2,
+        "defensePerLevel": 1,
+        "speedPerLevel": 1
+      },
+      "skill": {
+        "manaCost": 5,
+        "powerMultiplier": 1.75,
+        "defenseIgnoreFraction": 0.35,
+        "healFraction": 0
+      }
+    },
+    "priest": {
+      "baseStats": {
+        "hpMax": 34,
+        "mpMax": 20,
+        "attack": 8,
+        "defense": 4,
+        "speed": 4
+      },
+      "growth": {
+        "hpPerLevel": 5,
+        "mpPerLevel": 2,
+        "attackPerLevel": 2,
+        "defensePerLevel": 1,
+        "speedPerLevel": 1
+      },
+      "skill": {
+        "manaCost": 3,
+        "powerMultiplier": 0,
+        "defenseIgnoreFraction": 0,
+        "healFraction": 0.5
+      }
+    }
+  },
+  "combat": {
+    "attackFactor": 1.0,
+    "defenseFactor": 0.5,
+    "minDamage": 2
+  },
+  "potions": {
+    "manaRestore": 8,
+    "startingStock": 2,
+    "maxStock": 3
+  },
+  "experience": {
+    "baseXp": 25,
+    "stepXp": 15
+  },
+  "enemies": {
+    "firstKWavesSkeletonOnly": 2,
+    "skeletonWeight": 1,
+    "wolfWeight": 1,
+    "golemWeight": 1,
+    "skeleton": {
+      "baseStats": {
+        "hpMax": 16,
+        "mpMax": 0,
+        "attack": 6,
+        "defense": 2,
+        "speed": 4
+      },
+      "growth": {
+        "hpPerWave": 6,
+        "attackPerWave": 2,
+        "defensePerWave": 1,
+        "speedPerWave": 0
+      },
+      "baseXp": 10,
+      "xpPerWave": 4
+    },
+    "wolf": {
+      "baseStats": {
+        "hpMax": 12,
+        "mpMax": 0,
+        "attack": 7,
+        "defense": 1,
+        "speed": 8
+      },
+      "growth": {
+        "hpPerWave": 4,
+        "attackPerWave": 2,
+        "defensePerWave": 0,
+        "speedPerWave": 1
+      },
+      "baseXp": 12,
+      "xpPerWave": 4
+    },
+    "golem": {
+      "baseStats": {
+        "hpMax": 28,
+        "mpMax": 0,
+        "attack": 8,
+        "defense": 4,
+        "speed": 2
+      },
+      "growth": {
+        "hpPerWave": 8,
+        "attackPerWave": 1,
+        "defensePerWave": 1,
+        "speedPerWave": 0
+      },
+      "baseXp": 16,
+      "xpPerWave": 5
+    }
+  },
+  "ui": {
+    "battleLogLines": 4
+  }
+}

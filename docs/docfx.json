@@ -27,6 +27,12 @@
         ]
       }
     ],
+    "resource": {
+      "files": [
+        "assets/heroes-icon-1024.png",
+        "assets/heroes-icon.ico"
+      ]
+    },
     "dest": "_site",
     "template": [
       "default",
@@ -35,6 +41,8 @@
     "globalMetadata": {
       "_appTitle": "Герои — документация API",
       "_appFooter": "Документация игры «Герои»",
+      "_appLogoPath": "assets/heroes-icon-1024.png",
+      "_appFaviconPath": "assets/heroes-icon.ico",
       "_disableContribution": true,
       "_disableGitFeatures": true,
       "_lang": "ru"

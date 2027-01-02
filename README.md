@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/heroes-icon-1024.png" alt="Иконка игры «Герои»" width="160" height="160">
+</p>
+
 # Герои — спецификация MVP
 
 «Герои» — одиночная пошаговая игра для терминала на C#: герой одного из трёх классов сражается один на один с врагами на
@@ -46,6 +50,7 @@ Heroes.slnx
 ├─ global.json               — закрепление .NET SDK 10
 ├─ .husky\                   — git-хуки Husky.Net (сборка, формат, тесты, линтер коммитов)
 ├─ docs\                     — спецификация MVP (01–09), конфигурация DocFX (docfx.json, index.md, toc.yml)
+│  └─ assets\                — иконка игры: heroes-icon-1024.png и heroes-icon.ico (16–256 px)
 ├─ src\
 │  ├─ Heroes.Core\           — домен: Balance, Models, Combat, Progression, Arena, Saving, Randomness
 │  └─ Heroes.Cli\            — консольное приложение, balance.json, Tui\, Screens\, App\

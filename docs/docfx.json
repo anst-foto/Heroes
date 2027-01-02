@@ -1,0 +1,51 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../src",
+          "files": [
+            "Heroes.Core/Heroes.Core.csproj"
+          ]
+        }
+      ],
+      "dest": "api",
+      "properties": {
+        "TargetFramework": "net10.0"
+      },
+      "disableGitFeatures": true
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "*.md",
+          "toc.yml",
+          "api/**.yml",
+          "api/**.md"
+        ]
+      }
+    ],
+    "resource": {
+      "files": [
+        "assets/heroes-icon-1024.png",
+        "assets/heroes-icon.ico"
+      ]
+    },
+    "dest": "_site",
+    "template": [
+      "default",
+      "modern"
+    ],
+    "globalMetadata": {
+      "_appTitle": "Герои — документация API",
+      "_appFooter": "Документация игры «Герои»",
+      "_appLogoPath": "assets/heroes-icon-1024.png",
+      "_appFaviconPath": "assets/heroes-icon.ico",
+      "_disableContribution": true,
+      "_disableGitFeatures": true,
+      "_lang": "ru"
+    }
+  }
+}

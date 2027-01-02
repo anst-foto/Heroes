@@ -5,6 +5,7 @@ namespace Heroes.Core.Balance;
 /// <summary>Числовые параметры трёх классов героя.</summary>
 public sealed class ClassesBalance
 {
+    /// <summary>Параметры класса «Воин».</summary>
     public ClassBalance Warrior { get; init; } = new()
     {
         BaseStats = new StatBlock(40, 8, 9, 6, 5),
@@ -18,6 +19,7 @@ public sealed class ClassesBalance
         }
     };
 
+    /// <summary>Параметры класса «Маг».</summary>
     public ClassBalance Mage { get; init; } = new()
     {
         BaseStats = new StatBlock(32, 22, 11, 3, 6),
@@ -31,6 +33,7 @@ public sealed class ClassesBalance
         }
     };
 
+    /// <summary>Параметры класса «Жрец».</summary>
     public ClassBalance Priest { get; init; } = new()
     {
         BaseStats = new StatBlock(34, 20, 8, 4, 4),

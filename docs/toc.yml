@@ -1,0 +1,24 @@
+- name: Обзор
+  href: index.md
+- name: Спецификация MVP
+  items:
+    - name: 01. Концепция
+      href: 01-concept.md
+    - name: 02. Игровой цикл
+      href: 02-game-loop.md
+    - name: 03. Бой
+      href: 03-combat.md
+    - name: 04. Герои
+      href: 04-heroes.md
+    - name: 05. Враги
+      href: 05-enemies.md
+    - name: 06. Интерфейс TUI
+      href: 06-ui-tui.md
+    - name: 07. Сохранение
+      href: 07-save.md
+    - name: 08. Архитектура
+      href: 08-architecture.md
+    - name: 09. План MVP
+      href: 09-mvp-plan.md
+- name: API
+  href: api/

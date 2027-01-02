@@ -131,6 +131,8 @@ Heroes.slnx
 - Сборка: `dotnet build Heroes.slnx`
 - Тесты: `dotnet test` (xUnit)
 - Публикация: `dotnet publish src/Heroes.Cli -c Release` (framework-dependent; self-contained — при необходимости).
+- Документация API: `dotnet tool restore`, затем `dotnet tool run docfx metadata docs/docfx.json` и
+  `dotnet tool run docfx build docs/docfx.json`; сайт — `docs/_site/index.html`.
 
 Тестирование:
 

@@ -3,6 +3,9 @@ namespace Heroes.Core.Models;
 /// <summary>Герой — участник боя и владелец прогресса забега.</summary>
 public sealed class Hero
 {
+    /// <summary>Создаёт героя выбранного класса с указанным запасом зелий маны.</summary>
+    /// <param name="heroClass">Определение класса героя.</param>
+    /// <param name="manaPotions">Стартовый запас зелий маны.</param>
     public Hero(HeroClassDefinition heroClass, int manaPotions)
     {
         ArgumentNullException.ThrowIfNull(heroClass);
@@ -40,8 +43,10 @@ public sealed class Hero
     /// <summary>Максимальные характеристики героя.</summary>
     public StatBlock Stats { get; set; }
 
+    /// <summary>Максимальное здоровье героя.</summary>
     public int MaxHp => Stats.HpMax;
 
+    /// <summary>Максимальная мана героя.</summary>
     public int MaxMp => Stats.MpMax;
 
     /// <summary>Текущее здоровье.</summary>

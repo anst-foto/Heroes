@@ -15,10 +15,13 @@ public sealed class CombatState
         Balance = balance;
     }
 
+    /// <summary>Герой — участник боя.</summary>
     public Hero Hero { get; }
 
+    /// <summary>Враг — противник героя.</summary>
     public Enemy Enemy { get; }
 
+    /// <summary>Параметры баланса, используемые в бою.</summary>
     public BalanceConfig Balance { get; }
 
     /// <summary>Полная история боя в порядке выполнения действий.</summary>

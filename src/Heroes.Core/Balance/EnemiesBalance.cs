@@ -8,12 +8,16 @@ public sealed class EnemiesBalance
     /// <summary>Сколько первых волн подряд появляется только «Скелет» (K).</summary>
     public int FirstKWavesSkeletonOnly { get; init; } = 2;
 
+    /// <summary>Вес выбора типа «Скелет» после первых K волн.</summary>
     public double SkeletonWeight { get; init; } = 1;
 
+    /// <summary>Вес выбора типа «Волк» после первых K волн.</summary>
     public double WolfWeight { get; init; } = 1;
 
+    /// <summary>Вес выбора типа «Голем» после первых K волн.</summary>
     public double GolemWeight { get; init; } = 1;
 
+    /// <summary>Параметры типа врага «Скелет».</summary>
     public EnemyTypeBalance Skeleton { get; init; } = new()
     {
         BaseStats = new StatBlock(16, 0, 6, 2, 4),
@@ -22,6 +26,7 @@ public sealed class EnemiesBalance
         XpPerWave = 4
     };
 
+    /// <summary>Параметры типа врага «Волк».</summary>
     public EnemyTypeBalance Wolf { get; init; } = new()
     {
         BaseStats = new StatBlock(12, 0, 7, 1, 8),
@@ -30,6 +35,7 @@ public sealed class EnemiesBalance
         XpPerWave = 4
     };
 
+    /// <summary>Параметры типа врага «Голем».</summary>
     public EnemyTypeBalance Golem { get; init; } = new()
     {
         BaseStats = new StatBlock(28, 0, 8, 4, 2),

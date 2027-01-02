@@ -90,6 +90,8 @@ https://github.com/anst-foto/Heroes/issues
 >
 > Скачать: https://github.com/anst-foto/Heroes/releases/tag/v0.1.0
 >
+> Полный пресс-релиз: https://github.com/anst-foto/Heroes/blob/develop/press-release-v0.1.0.md
+>
 > Отзывы и баги — через GitHub Issues: https://github.com/anst-foto/Heroes/issues
 >
 > #Герои #индигры #терминальныеигры #CSharp #dotnet #opensource #релиз

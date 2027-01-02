@@ -24,46 +24,46 @@
     },
     "mage": {
       "baseStats": {
-        "hpMax": 25,
-        "mpMax": 20,
-        "attack": 10,
+        "hpMax": 32,
+        "mpMax": 22,
+        "attack": 11,
         "defense": 3,
         "speed": 6
       },
       "growth": {
-        "hpPerLevel": 3,
-        "mpPerLevel": 3,
+        "hpPerLevel": 4,
+        "mpPerLevel": 1,
         "attackPerLevel": 2,
         "defensePerLevel": 1,
         "speedPerLevel": 1
       },
       "skill": {
-        "manaCost": 3,
-        "powerMultiplier": 1.6,
-        "defenseIgnoreFraction": 0.25,
+        "manaCost": 5,
+        "powerMultiplier": 1.75,
+        "defenseIgnoreFraction": 0.35,
         "healFraction": 0
       }
     },
     "priest": {
       "baseStats": {
-        "hpMax": 30,
-        "mpMax": 18,
-        "attack": 6,
+        "hpMax": 34,
+        "mpMax": 20,
+        "attack": 8,
         "defense": 4,
         "speed": 4
       },
       "growth": {
         "hpPerLevel": 5,
         "mpPerLevel": 2,
-        "attackPerLevel": 1,
+        "attackPerLevel": 2,
         "defensePerLevel": 1,
         "speedPerLevel": 1
       },
       "skill": {
-        "manaCost": 4,
+        "manaCost": 3,
         "powerMultiplier": 0,
         "defenseIgnoreFraction": 0,
-        "healFraction": 0.35
+        "healFraction": 0.5
       }
     }
   },
@@ -73,13 +73,13 @@
     "minDamage": 2
   },
   "potions": {
-    "manaRestore": 6,
+    "manaRestore": 8,
     "startingStock": 2,
     "maxStock": 3
   },
   "experience": {
-    "baseXp": 10,
-    "stepXp": 5
+    "baseXp": 25,
+    "stepXp": 15
   },
   "enemies": {
     "firstKWavesSkeletonOnly": 2,
@@ -95,8 +95,8 @@
         "speed": 4
       },
       "growth": {
-        "hpPerWave": 5,
-        "attackPerWave": 1,
+        "hpPerWave": 6,
+        "attackPerWave": 2,
         "defensePerWave": 1,
         "speedPerWave": 0
       },
@@ -107,7 +107,7 @@
       "baseStats": {
         "hpMax": 12,
         "mpMax": 0,
-        "attack": 8,
+        "attack": 7,
         "defense": 1,
         "speed": 8
       },
@@ -124,12 +124,12 @@
       "baseStats": {
         "hpMax": 28,
         "mpMax": 0,
-        "attack": 7,
-        "defense": 5,
+        "attack": 8,
+        "defense": 4,
         "speed": 2
       },
       "growth": {
-        "hpPerWave": 9,
+        "hpPerWave": 8,
         "attackPerWave": 1,
         "defensePerWave": 1,
         "speedPerWave": 0

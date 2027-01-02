@@ -1,13 +1,15 @@
 namespace Heroes.Cli.App;
 
-/// <summary>Экраны приложения: меню, выбор класса, бой, пауза, награда и поражение.</summary>
+/// <summary>Экраны приложения: меню, сообщения, выбор класса, бой, награда, поражение, слоты и рекорды.</summary>
 public enum AppScreen
 {
     MainMenu,
-    Placeholder,
+    Message,
     ClassSelect,
     Battle,
     Pause,
     Reward,
     Defeat,
+    Slots,
+    Records,
 }

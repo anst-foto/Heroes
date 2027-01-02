@@ -79,7 +79,11 @@
 
 ## Структура данных сохранения
 
-Поля (структура; конкретные типы фиксируются при реализации):
+Готовые структуры — в `src/Heroes.Core/Saving/SaveData.cs` и `RecordsData.cs`, сериализация — в `SaveFormat.cs`,
+доступ к файлам — в `SaveRepository.cs` и `RecordRepository.cs`, формирование и восстановление снимков — в
+`SaveService.cs`, рекорды — в `RecordService.cs`.
+
+Поля:
 
 ```
 SaveData {

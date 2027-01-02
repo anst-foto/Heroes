@@ -21,7 +21,7 @@ Heroes.slnx
 │  │  ├─ Combat\                   CombatEngine: инициатива, действия, урон, исход боя, лог
 │  │  ├─ Progression\              ProgressionService: опыт, уровни, прирост
 │  │  ├─ Arena\                    ArenaService: выбор и масштабирование врага, номер волны
-│  │  ├─ Saving\                   SaveData, SaveRepository, RecordRepository, SaveService
+│  │  ├─ Saving\                   SaveData, RecordsData, SaveFormat, SavePaths, SaveValidator, SaveRepository, RecordRepository, SaveService, RecordService
 │  │  ├─ Balance\                  BalanceConfig — все числовые параметры
 │  │  └─ Randomness\               IRandom, SeededRandom
 │  └─ Heroes.Cli\                  (консольное приложение)
@@ -29,16 +29,15 @@ Heroes.slnx
 │     ├─ App\                      CliApplication, GameLoop, GameController, AppScreen — цикл и переходы между экранами
 │     ├─ Tui\                      ITerminal, AnsiTerminal, Canvas, AnsiRenderer, AnsiStyle, AnsiColor, AnsiSequences
 │     └─ Screens\                  MainMenuScreen, ClassSelectScreen, BattleScreen, RewardScreen, DefeatScreen,
-│                                  PauseScreen, ConfirmDialogScreen, MessageScreen, TooSmallScreen, ScreenLayout;
-│                                  далее (этап 7) — SlotsScreen, RecordsScreen
+│                                  PauseScreen, SlotsScreen, RecordsScreen, ConfirmDialogScreen, MessageScreen,
+│                                  TooSmallScreen, ScreenLayout
 └─ tests\
    ├─ Heroes.Core.Tests\           unit-тесты домена
    └─ Heroes.Cli.Tests\            тесты TUI, навигации и цикла приложения (FakeTerminal, TestKeys)
 ```
 
-Сейчас реализованы `Models\`, `Balance\`, `Combat\`, `Progression\`, `Arena\` и `Randomness\` в `Heroes.Core`;
-в `Heroes.Cli` — `Program.cs`, TUI-каркас (`Tui\`), экраны меню, выбора класса, боя, награды, поражения и паузы
-(`Screens\`) и игровой цикл (`App\`). Каталог `Saving\` и экраны слотов и рекордов — план этапа 7.
+Реализованы `Models\`, `Balance\`, `Combat\`, `Progression\`, `Arena\`, `Saving\` и `Randomness\` в `Heroes.Core`;
+в `Heroes.Cli` — `Program.cs`, TUI-каркас (`Tui\`), все экраны MVP (`Screens\`) и игровой цикл (`App\`).
 
 ## Слои и зависимости
 
@@ -48,9 +47,8 @@ Heroes.slnx
     - Presentation: `Tui` (терминал, рендер, ввод) и `Screens` (состав экранов);
     - Application: `CliApplication`, `GameLoop`, `GameController` — владеет терминалом, опрашивает ввод и рисует кадры,
       хранит текущее состояние приложения (какой экран активен, активный забег, бой, награду), вызывает сервисы Core и
-      сервисы сохранения, принимает решения о переходах. До этапа 7 состояние героя на начало боя и итог победы
-      хранятся в памяти `GameController` (`HeroState`, `BattleSnapshot`, `RewardSummary`); на этапе 7 их заменит
-      `SaveService`.
+      сервисы сохранения, принимает решения о переходах. Снимки «до боя» и «после боя» формирует и восстанавливает
+      `SaveService`; копия состояния на начало боя (`BattleSnapshot`) нужна для повтора после поражения.
 - **Сервисы Core**: `CombatEngine`, `ProgressionService`, `ArenaService`, `SaveService`, `RecordService` — простые
   классы с явными зависимостями (через конструктор: `BalanceConfig`, `IRandom`, путь к каталогу данных, часы/время).
   DI-контейнер не используется (YAGNI).
@@ -73,8 +71,7 @@ Heroes.slnx
 - `CombatAction` (enum: `Attack`, `Skill`, `ManaPotion`) и `ActionResult` (записи лога, флаг окончания боя и статус);
   изменения HP/MP/запаса фиксируются в `CombatLogEntry`.
 - `BattleEncounter` — номер волны, тип врага, `rngSeed`, награда опытом и созданный враг.
-- `RunState` — состояние забега между боями: `Hero`, номер волны, число побеждённых волн (план этапа 7; до этого
-  состояние забега и снимок начала боя живут в `GameController`).
+- `RunState` — состояние забега между боями: `Hero`, номер волны, число побеждённых волн.
 - `BalanceConfig` — все параметры (таблица ниже).
 - `IRandom` / `SeededRandom` — воспроизводимая случайность; seed сохраняется в снимке «до боя».
 - `SaveData`, `RecordsData` — структуры сериализации ([07-save.md](07-save.md)).
@@ -142,8 +139,8 @@ Heroes.slnx
   файлов, рекорды, откат к снимку «до боя».
 - Детерминизм: через `SeededRandom` и seed в снимке «до боя».
 - TUI и приложение (`Heroes.Cli.Tests`): последовательности ANSI и стили, рамки и перенос текста, рендер экранов,
-  навигация `GameController` (меню, выбор класса, бой, пауза, подтверждение, награда, поражение, заглушки, Ctrl+C),
-  лимит записей лога, цикл `GameLoop` и заглушка 80×24 на `FakeTerminal`.
+  навигация `GameController` (меню, выбор класса, бой, пауза, подтверждение, награда, поражение, слоты сохранения и
+  загрузки, рекорды, Ctrl+C), лимит записей лога, цикл `GameLoop` и заглушка 80×24 на `FakeTerminal`.
 - Ручные сценарии по чек-листу приёмки ([09-mvp-plan.md](09-mvp-plan.md)): запуск в Windows Terminal, бой, награда,
   переход к следующей волне, пауза, поражение и повтор боя, восстановление терминала при выходе и Ctrl+C.
 

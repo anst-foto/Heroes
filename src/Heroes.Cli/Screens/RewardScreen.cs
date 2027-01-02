@@ -1,6 +1,7 @@
 using Heroes.Cli.Tui;
 using Heroes.Core.Models;
 using Heroes.Core.Progression;
+using Heroes.Core.Saving;
 
 namespace Heroes.Cli.Screens;
 
@@ -23,6 +24,8 @@ public static class RewardScreen
         int previousLevel,
         LevelUpResult levelUp,
         int nextWave,
+        BestRecord? bestRecord,
+        bool isNewRecord,
         int selectedIndex)
     {
         ArgumentNullException.ThrowIfNull(hero);
@@ -51,6 +54,11 @@ public static class RewardScreen
         }
 
         lines.Add($"HP и MP восстановлены, зелья маны: {hero.ManaPotions}.");
+        string recordLine = bestRecord is null
+            ? "Рекорд: недоступен."
+            : $"Рекорд: {bestRecord.DefeatedWaves} волн ({HeroClassCatalog.GetName(bestRecord.ClassId)})"
+              + (isNewRecord ? " — Новый рекорд!" : string.Empty);
+        lines.Add(recordLine);
         lines.Add($"Следующая волна: {nextWave}");
 
         int boxWidth = Math.Min(Math.Max(4, width - 8), 64);

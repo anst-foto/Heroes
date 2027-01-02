@@ -110,6 +110,19 @@ public sealed class ArenaService
 
         IRandom random = new SeededRandom(seed);
         EnemyTypeId typeId = ChooseEnemyType(wave, random);
+        return CreateEncounter(wave, typeId, seed);
+    }
+
+    /// <summary>Формирует волну с заранее зафиксированным типом врага (загрузка снимка «до боя»).</summary>
+    public BattleEncounter CreateEncounter(int wave, EnemyTypeId typeId, int seed)
+    {
+        ValidateWave(wave);
+
+        if (!Enum.IsDefined(typeId))
+        {
+            throw new ArgumentOutOfRangeException(nameof(typeId), typeId, "Неизвестный тип врага.");
+        }
+
         EnemyTypeDefinition type = EnemyTypeCatalog.Get(_balance, typeId);
         StatBlock stats = GetScaledStats(typeId, wave);
         Enemy enemy = new(type.Name, stats);

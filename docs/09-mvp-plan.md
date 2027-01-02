@@ -96,4 +96,4 @@ Unix-терминале в текущей Windows-среде).
 
 - [01-concept.md](01-concept.md) — границы MVP.
 - [08-architecture.md](08-architecture.md) — структура и тестирование.
-- [README.md](../README.md) — обзор спецификации.
+- [README.md](https://github.com/anst-foto/Heroes/blob/develop/README.md) — обзор спецификации.

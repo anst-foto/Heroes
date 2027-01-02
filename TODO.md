@@ -29,3 +29,4 @@
 - [x] `.editorconfig`
 - [x] Лицензия GNU GPL v3 (`LICENSE`)
 - [x] Git-хуки Husky.Net (сборка, проверка формата, тесты, линтер сообщений коммитов)
+- [x] XML-документация публичного API `Heroes.Core` и DocFX (`docs/docfx.json`)

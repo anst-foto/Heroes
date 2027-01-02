@@ -10,6 +10,8 @@ public sealed class SaveService
     private readonly ArenaService _arena;
     private readonly IReadOnlyList<HeroClassDefinition> _classes;
 
+    /// <summary>Создаёт сервис сохранений с указанными параметрами баланса.</summary>
+    /// <param name="balance">Числовые параметры баланса.</param>
     public SaveService(BalanceConfig balance)
     {
         ArgumentNullException.ThrowIfNull(balance);
@@ -17,6 +19,13 @@ public sealed class SaveService
         _classes = HeroClassCatalog.All(balance);
     }
 
+    /// <summary>Формирует снимок «до боя»: герой, волна и зафиксированный враг с seed.</summary>
+    /// <param name="hero">Герой перед боем.</param>
+    /// <param name="wave">Номер текущей волны.</param>
+    /// <param name="defeatedWaves">Число побеждённых волн.</param>
+    /// <param name="encounter">Сформированная волна с врагом и seed.</param>
+    /// <param name="savedAtUtc">Время сохранения в UTC.</param>
+    /// <returns>Данные сохранения для слота «до боя».</returns>
     public SaveData CreatePreBattleData(
         Hero hero,
         int wave,
@@ -41,6 +50,12 @@ public sealed class SaveService
         };
     }
 
+    /// <summary>Формирует снимок «после боя»: герой и номер следующей волны без данных врага.</summary>
+    /// <param name="hero">Герой после победы.</param>
+    /// <param name="nextWave">Номер следующей волны.</param>
+    /// <param name="defeatedWaves">Число побеждённых волн.</param>
+    /// <param name="savedAtUtc">Время сохранения в UTC.</param>
+    /// <returns>Данные сохранения для слота «после боя».</returns>
     public SaveData CreatePostBattleData(Hero hero, int nextWave, int defeatedWaves, DateTimeOffset savedAtUtc)
     {
         ArgumentNullException.ThrowIfNull(hero);
@@ -55,6 +70,9 @@ public sealed class SaveService
         };
     }
 
+    /// <summary>Восстанавливает героя и его прогресс из данных сохранения.</summary>
+    /// <param name="data">Данные сохранения.</param>
+    /// <returns>Восстановленный герой.</returns>
     public Hero RestoreHero(SaveData data)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -78,6 +96,9 @@ public sealed class SaveService
         };
     }
 
+    /// <summary>Восстанавливает волну врага из снимка «до боя» с тем же seed.</summary>
+    /// <param name="data">Данные сохранения.</param>
+    /// <returns>Восстановленная волна или <c>null</c>, если снимок не содержит данных боя.</returns>
     public BattleEncounter? RestoreEncounter(SaveData data)
     {
         ArgumentNullException.ThrowIfNull(data);

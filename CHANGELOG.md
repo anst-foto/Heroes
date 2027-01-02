@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+### Добавлено
+
+- XML-документация публичного API `Heroes.Core`: включено формирование XML-файла (`GenerateDocumentationFile`),
+  добавлены комментарии ко всем публичным типам и членам (`summary`, `param`, `returns`).
+- DocFX 2.82.0 как локальный инструмент (`dotnet-tools.json`), конфигурация `docs/docfx.json`, `docs/toc.yml` и
+  `docs/index.md`: сайт документации объединяет спецификацию MVP и справочник API `Heroes.Core`; каталоги `docs/api` и
+  `docs/_site` исключены из Git.
+
 ## [0.1.0] - 2027-01-02
 
 ### Добавлено

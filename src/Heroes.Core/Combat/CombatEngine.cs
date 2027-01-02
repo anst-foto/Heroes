@@ -8,6 +8,8 @@ public sealed class CombatEngine
 {
     private readonly BalanceConfig _balance;
 
+    /// <summary>Создаёт движок боя с указанными параметрами баланса.</summary>
+    /// <param name="balance">Числовые параметры баланса.</param>
     public CombatEngine(BalanceConfig balance)
     {
         ArgumentNullException.ThrowIfNull(balance);
@@ -15,6 +17,9 @@ public sealed class CombatEngine
     }
 
     /// <summary>Начинает бой: первым ходит участник с большей Скоростью, при равенстве — герой.</summary>
+    /// <param name="hero">Герой — участник боя.</param>
+    /// <param name="enemy">Враг — противник героя.</param>
+    /// <returns>Начальное состояние боя.</returns>
     public CombatState Start(Hero hero, Enemy enemy)
     {
         ArgumentNullException.ThrowIfNull(hero);
@@ -28,6 +33,8 @@ public sealed class CombatEngine
     }
 
     /// <summary>Сейчас ход героя и бой ещё идёт.</summary>
+    /// <param name="state">Состояние боя.</param>
+    /// <returns><c>true</c>, если герой может действовать.</returns>
     public bool CanHeroAct(CombatState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -36,6 +43,9 @@ public sealed class CombatEngine
     }
 
     /// <summary>Доступно ли действие герою прямо сейчас.</summary>
+    /// <param name="state">Состояние боя.</param>
+    /// <param name="action">Проверяемое действие.</param>
+    /// <returns><c>true</c>, если герой может выполнить действие.</returns>
     public bool CanUse(CombatState state, CombatAction action)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -55,6 +65,8 @@ public sealed class CombatEngine
     }
 
     /// <summary>Доступные герою действия; пуст, если сейчас не его ход или бой завершён.</summary>
+    /// <param name="state">Состояние боя.</param>
+    /// <returns>Список доступных действий героя.</returns>
     public IReadOnlyList<CombatAction> GetAvailableHeroActions(CombatState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -80,6 +92,10 @@ public sealed class CombatEngine
     }
 
     /// <summary>Выполняет выбранное действие героя: Атака, Навык или Зелье маны.</summary>
+    /// <param name="state">Состояние боя.</param>
+    /// <param name="action">Выполняемое действие героя.</param>
+    /// <returns>Результат действия с записью лога и состоянием боя.</returns>
+    /// <exception cref="InvalidOperationException">Бой завершён, сейчас не ход героя или действие недоступно.</exception>
     public ActionResult ExecuteHeroAction(CombatState state, CombatAction action)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -123,6 +139,9 @@ public sealed class CombatEngine
     }
 
     /// <summary>Выполняет ход врага: базовая атака по герою.</summary>
+    /// <param name="state">Состояние боя.</param>
+    /// <returns>Результат действия врага с записью лога и состоянием боя.</returns>
+    /// <exception cref="InvalidOperationException">Бой завершён или сейчас не ход врага.</exception>
     public ActionResult ExecuteEnemyTurn(CombatState state)
     {
         ArgumentNullException.ThrowIfNull(state);

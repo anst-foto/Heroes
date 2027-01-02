@@ -2,6 +2,9 @@ using System.Text.Json;
 
 namespace Heroes.Core.Saving;
 
+/// <summary>Результат чтения рекорда: лучший результат или описание ошибки.</summary>
+/// <param name="Best">Лучший рекорд; <c>null</c>, если рекордов нет или чтение не удалось.</param>
+/// <param name="Error">Текст ошибки чтения; <c>null</c> при успехе.</param>
 public sealed record RecordReadResult(BestRecord? Best, string? Error);
 
 /// <summary>Файловый репозиторий рекордов (records.json) с атомарной записью.</summary>
@@ -9,14 +12,19 @@ public sealed class RecordRepository
 {
     private readonly string _recordsPath;
 
+    /// <summary>Создаёт репозиторий для файла рекордов по указанному пути.</summary>
+    /// <param name="recordsPath">Путь к файлу рекордов.</param>
     public RecordRepository(string recordsPath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordsPath);
         _recordsPath = recordsPath;
     }
 
+    /// <summary>Путь к файлу рекордов.</summary>
     public string RecordsPath => _recordsPath;
 
+    /// <summary>Читает рекорд из файла; отсутствие файла не считается ошибкой.</summary>
+    /// <returns>Прочитанный рекорд или описание ошибки.</returns>
     public RecordReadResult Read()
     {
         if (!File.Exists(_recordsPath))
@@ -44,6 +52,8 @@ public sealed class RecordRepository
         }
     }
 
+    /// <summary>Атомарно записывает файл рекордов через временный файл.</summary>
+    /// <param name="data">Данные рекордов для записи.</param>
     public void Write(RecordsData data)
     {
         ArgumentNullException.ThrowIfNull(data);

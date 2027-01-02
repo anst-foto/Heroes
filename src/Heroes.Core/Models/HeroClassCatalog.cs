@@ -9,6 +9,8 @@ namespace Heroes.Core.Models;
 public static class HeroClassCatalog
 {
     /// <summary>Название класса по его идентификатору (фиксированное спецификацией).</summary>
+    /// <param name="id">Идентификатор класса героя.</param>
+    /// <returns>Название класса или «Неизвестный класс» для неизвестного идентификатора.</returns>
     public static string GetName(HeroClassId id)
     {
         return id switch
@@ -21,6 +23,8 @@ public static class HeroClassCatalog
     }
 
     /// <summary>Возвращает три класса героя: Воин, Маг, Жрец.</summary>
+    /// <param name="balance">Числовые параметры баланса.</param>
+    /// <returns>Список описаний классов героя.</returns>
     public static IReadOnlyList<HeroClassDefinition> All(BalanceConfig balance)
     {
         ArgumentNullException.ThrowIfNull(balance);

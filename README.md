@@ -45,7 +45,7 @@ Heroes.slnx
 ├─ README.md, TODO.md, CHANGELOG.md, LICENSE
 ├─ global.json               — закрепление .NET SDK 10
 ├─ .husky\                   — git-хуки Husky.Net (сборка, формат, тесты, линтер коммитов)
-├─ docs\                     — спецификация MVP (01–09)
+├─ docs\                     — спецификация MVP (01–09), конфигурация DocFX (docfx.json, index.md, toc.yml)
 ├─ src\
 │  ├─ Heroes.Core\           — домен: Balance, Models, Combat, Progression, Arena, Saving, Randomness
 │  └─ Heroes.Cli\            — консольное приложение, balance.json, Tui\, Screens\, App\
@@ -74,6 +74,20 @@ Windows Terminal (PowerShell 7 или cmd), терминалы Linux и macOS. �
 Параметры баланса читаются из `balance.json` рядом с приложением; если файла нет, используются значения по умолчанию.
 Сохранения и рекорды хранятся в каталоге данных пользователя: `%LOCALAPPDATA%\Heroes` (Windows) или
 `~/.local/share/Heroes` (Linux/macOS).
+
+## Документация API
+
+Публичный API `Heroes.Core` документирован XML-комментариями. DocFX (`docs/docfx.json`) собирает из них справочник API и
+общий сайт вместе со спецификацией из `docs/`. Требуется локальный инструмент `docfx` из `dotnet-tools.json`:
+
+```powershell
+dotnet tool restore
+dotnet tool run docfx metadata docs/docfx.json
+dotnet tool run docfx build docs/docfx.json
+```
+
+Готовый сайт — `docs/_site/index.html`, справочник API — `docs/_site/api/index.html`. Каталоги `docs/api` и `docs/_site`
+создаются при сборке и в репозиторий не входят.
 
 Управление: `↑`/`↓` — выбор, `Enter`/`Space` — подтвердить, `1–9` — быстрый выбор пункта, `Esc` — назад или пауза в
 бою, `Ctrl+C` — выход. Подробнее — в [docs/06-ui-tui.md](docs/06-ui-tui.md).

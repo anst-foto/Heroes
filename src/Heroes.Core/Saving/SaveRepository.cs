@@ -3,12 +3,18 @@ using System.Text.Json;
 namespace Heroes.Core.Saving;
 
 /// <summary>Результат чтения слота: данные, отсутствие файла (оба поля null) или ошибка.</summary>
+/// <param name="Slot">Слот сохранения.</param>
+/// <param name="Data">Данные сохранения; <c>null</c>, если слот пуст или повреждён.</param>
+/// <param name="Error">Описание ошибки; <c>null</c>, если слот пуст или прочитан успешно.</param>
 public sealed record SlotInfo(SaveSlot Slot, SaveData? Data, string? Error)
 {
+    /// <summary>Слот пуст: файла нет и ошибки чтения нет.</summary>
     public bool IsEmpty => Data is null && Error is null;
 
+    /// <summary>Слот повреждён: при чтении возникла ошибка.</summary>
     public bool IsCorrupted => Error is not null;
 
+    /// <summary>Слот содержит корректные данные.</summary>
     public bool HasData => Data is not null;
 }
 
@@ -17,14 +23,21 @@ public sealed class SaveRepository
 {
     private readonly string _savesDirectory;
 
+    /// <summary>Создаёт репозиторий слотов в указанном каталоге сохранений.</summary>
+    /// <param name="savesDirectory">Каталог файлов сохранений.</param>
     public SaveRepository(string savesDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(savesDirectory);
         _savesDirectory = savesDirectory;
     }
 
+    /// <summary>Каталог файлов сохранений.</summary>
     public string SavesDirectory => _savesDirectory;
 
+    /// <summary>Возвращает имя файла для слота сохранения.</summary>
+    /// <param name="slot">Слот сохранения.</param>
+    /// <returns>Имя JSON-файла слота.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Слот неизвестен.</exception>
     public static string GetFileName(SaveSlot slot)
     {
         return slot switch
@@ -38,16 +51,25 @@ public sealed class SaveRepository
         };
     }
 
+    /// <summary>Возвращает полный путь к файлу слота.</summary>
+    /// <param name="slot">Слот сохранения.</param>
+    /// <returns>Путь к файлу слота в каталоге сохранений.</returns>
     public string GetPath(SaveSlot slot)
     {
         return Path.Combine(_savesDirectory, GetFileName(slot));
     }
 
+    /// <summary>Проверяет, существует ли файл слота.</summary>
+    /// <param name="slot">Слот сохранения.</param>
+    /// <returns><c>true</c>, если файл слота существует.</returns>
     public bool Exists(SaveSlot slot)
     {
         return File.Exists(GetPath(slot));
     }
 
+    /// <summary>Читает и проверяет слот сохранения.</summary>
+    /// <param name="slot">Слот сохранения.</param>
+    /// <returns>Данные слота, признак отсутствия файла или описание ошибки.</returns>
     public SlotInfo ReadSlot(SaveSlot slot)
     {
         string path = GetPath(slot);
@@ -77,6 +99,9 @@ public sealed class SaveRepository
         }
     }
 
+    /// <summary>Атомарно записывает данные в слот через временный файл.</summary>
+    /// <param name="slot">Слот сохранения.</param>
+    /// <param name="data">Данные сохранения для записи.</param>
     public void Write(SaveSlot slot, SaveData data)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -109,6 +134,9 @@ public sealed class SaveRepository
         }
     }
 
+    /// <summary>Удаляет файл слота, если он существует.</summary>
+    /// <param name="slot">Слот сохранения.</param>
+    /// <returns><c>true</c>, если файл был удалён; иначе <c>false</c>.</returns>
     public bool Delete(SaveSlot slot)
     {
         string path = GetPath(slot);

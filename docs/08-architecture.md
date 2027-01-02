@@ -9,7 +9,7 @@
 | Внешние пакеты (продукт) | Не используются: консольные API, `System.Text.Json`, условный P/Invoke для включения VT на Windows           |
 | TUI                      | Собственная реализация полноэкранного TUI на ANSI (Spectre.Console, Terminal.Gui и др. не используются)      |
 | Хранилище                | JSON-файлы в каталоге данных пользователя                                                                    |
-| Тесты                    | `tests/Heroes.Core.Tests` на xUnit — согласованная dev-зависимость (NuGet-пакеты только у тестового проекта) |
+| Тесты                    | `tests/Heroes.Core.Tests` и `tests/Heroes.Cli.Tests` на xUnit — согласованная dev-зависимость (NuGet-пакеты только у тестовых проектов) |
 
 ## Структура решения
 
@@ -25,17 +25,20 @@ Heroes.slnx
 │  │  ├─ Balance\                  BalanceConfig — все числовые параметры
 │  │  └─ Randomness\               IRandom, SeededRandom
 │  └─ Heroes.Cli\                  (консольное приложение)
-│     ├─ Program.cs                точка входа, верхнеуровневая обработка ошибок
-│     ├─ App\                      AppLoop, GameController — переходы между экранами
-│     ├─ Tui\                      AnsiTerminal, Canvas/Renderer, InputReader, Box/Bar helpers
-│     └─ Screens\                  MainMenuScreen, ClassSelectScreen, BattleScreen, RewardScreen,
-│                                  DefeatScreen, SlotsScreen, RecordsScreen, ConfirmDialog, MessageScreen
+│     ├─ Program.cs                точка входа, загрузка balance.json, верхнеуровневая обработка ошибок
+│     ├─ App\                      CliApplication, GameLoop, GameController, AppScreen — цикл и переходы между экранами
+│     ├─ Tui\                      ITerminal, AnsiTerminal, Canvas, AnsiRenderer, AnsiStyle, AnsiColor, AnsiSequences
+│     └─ Screens\                  MainMenuScreen, ClassSelectScreen, HeroCardScreen, MessageScreen, TooSmallScreen,
+│                                  ScreenLayout; далее (этап 6+) — BattleScreen, RewardScreen, DefeatScreen,
+│                                  SlotsScreen, RecordsScreen, ConfirmDialog
 └─ tests\
-   └─ Heroes.Core.Tests\           unit-тесты домена
+   ├─ Heroes.Core.Tests\           unit-тесты домена
+   └─ Heroes.Cli.Tests\            тесты TUI, навигации и цикла приложения (FakeTerminal, TestKeys)
 ```
 
-Сейчас реализованы `Models\`, `Balance\`, `Combat\`, `Progression\`, `Arena\` и `Randomness\` в `Heroes.Core` и
-`Program.cs` в `Heroes.Cli`; каталоги `Saving\`, `App\`, `Tui\` и `Screens\` — план этапов 5–7.
+Сейчас реализованы `Models\`, `Balance\`, `Combat\`, `Progression\`, `Arena\` и `Randomness\` в `Heroes.Core`;
+в `Heroes.Cli` — `Program.cs`, TUI-каркас (`Tui\`), экраны этапа 5 (`Screens\`) и навигация (`App\`).
+Каталоги `Saving\` и экраны боя, награды, поражения, слотов и рекордов — план этапов 6–7.
 
 ## Слои и зависимости
 
@@ -97,16 +100,20 @@ Heroes.slnx
 
 ## TUI-слой
 
-- **`AnsiTerminal`** — вход/выход из альтернативного экрана, скрытие/показ курсора, очистка, позиционирование, цвет,
-  получение размеров, включение VT на Windows (`SetConsoleMode` через P/Invoke под `OperatingSystem.IsWindows()`),
-  гарантированное восстановление в `finally`/`Dispose`.
-- **`Canvas`/`Renderer`** — буфер кадра (массив строк экрана): панели, рамки, полосы прогресса, обрезка по
-  ширине/высоте; один кадр = одна запись в консоль.
-- **`InputReader`** — чтение одного нажатия (`Console.ReadKey(intercept: true)`), разбор стрелок, Enter, Esc, цифр,
-  Ctrl+C.
-- **Цикл экрана**: отрисовать кадр → прочитать ввод → обновить состояние → повторить.
-- **Экраны** (`Screens\*`) — отрисовка своей области Canvas и обработка ввода в рамках действий над `GameController`
-  /сервисами.
+- **`ITerminal` / `AnsiTerminal`** — абстракция реального терминала (размер, доступность клавиши, чтение клавиши,
+  вывод кадра) и собственная реализация: вход/выход из альтернативного экрана, скрытие/показ курсора, UTF-8, включение
+  VT на Windows (`SetConsoleMode` через P/Invoke под `OperatingSystem.IsWindows()`), `TreatControlCAsInput = true`,
+  восстановление в `Dispose` (а `CliApplication` владеет терминалом через `using`).
+- **`Canvas` / `AnsiRenderer`** — буфер кадра (символ и `AnsiStyle` на ячейку): `Write`, `DrawBox`, `FillRect`,
+  `ToPlainText` (для тестов); рендер собирает один кадр с абсолютным позиционированием строк и сбросом стиля в одну
+  запись в консоль. Полосы прогресса появятся на этапе 6.
+- **Ввод** — `ITerminal.ReadKey()` (`Console.ReadKey(intercept: true)`), разбор стрелок, Enter/Space, Esc, цифр и
+  Ctrl+C в `GameController` (`IsCtrlC`).
+- **Цикл** (`GameLoop`): опросить размер и ввод → отрисовать кадр целиком при необходимости → повторить; при окне
+  меньше 80×24 показывается `TooSmallScreen`, клавиши (кроме Ctrl+C) игнорируются; при изменении размера кадр
+  перерисовывается.
+- **Экраны** (`Screens\*`) — статические рендереры, возвращающие `Canvas`; `GameController` хранит текущий экран
+  (`AppScreen`), выбранные индексы и решает переходы.
 
 ## Обработка ошибок
 
@@ -130,7 +137,11 @@ Heroes.slnx
   масштабирование и выбор врага, сериализация/десериализация `SaveData`, атомарная запись, валидация повреждённых
   файлов, рекорды, откат к снимку «до боя».
 - Детерминизм: через `SeededRandom` и seed в снимке «до боя».
-- TUI: ручные сценарии по чек-листу приёмки ([09-mvp-plan.md](09-mvp-plan.md)); smoke-запуск.
+- TUI и приложение (`Heroes.Cli.Tests`): последовательности ANSI и стили, рамки и перенос текста, рендер экранов,
+  навигация `GameController` (меню, выбор класса, карточка героя, заглушки, Ctrl+C), цикл `GameLoop` и заглушка
+  80×24 на `FakeTerminal`.
+- Ручные сценарии по чек-листу приёмки ([09-mvp-plan.md](09-mvp-plan.md)): запуск в Windows Terminal, навигация,
+  восстановление терминала при выходе и Ctrl+C.
 
 ## Кроссплатформенность
 

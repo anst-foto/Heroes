@@ -99,4 +99,25 @@ public class GameLoopTests
         Assert.True(terminal.Disposed);
         Assert.NotNull(terminal.LastCanvas);
     }
+
+    [Fact]
+    public void GameLoop_PlaysBattleThroughFakeTerminalAndExits()
+    {
+        FakeTerminal terminal = new(
+            80,
+            24,
+            TestKeys.Digit('1'),
+            TestKeys.Enter,
+            TestKeys.Digit('1'),
+            TestKeys.Digit('1'),
+            TestKeys.Digit('3'),
+            TestKeys.Digit('5'));
+
+        int exitCode = CliApplication.Run(TestBalance.Create(), terminal);
+
+        Assert.Equal(0, exitCode);
+        Assert.True(terminal.Disposed);
+        Assert.NotNull(terminal.LastCanvas);
+        Assert.Contains("ГЕРОИ", terminal.LastCanvas!.ToPlainText());
+    }
 }

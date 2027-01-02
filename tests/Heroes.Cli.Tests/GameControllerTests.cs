@@ -1,5 +1,6 @@
 using Heroes.Cli.App;
 using Heroes.Cli.Screens;
+using Heroes.Core.Models;
 
 namespace Heroes.Cli.Tests;
 
@@ -173,77 +174,101 @@ public class GameControllerTests
     }
 
     [Fact]
-    public void ClassSelect_Enter_OpensHeroCardWithDetailsAndBack()
+    public void ClassSelect_Enter_StartsBattleWaveOneWithSelectedClass()
     {
-        GameController controller = new(TestBalance.Create());
-        controller.HandleKey(TestKeys.Enter);
-        controller.HandleKey(TestKeys.Enter);
-
-        Assert.Equal(AppScreen.HeroCard, controller.CurrentScreen);
-        string text = RenderText(controller);
-        Assert.Contains("КАРТОЧКА ГЕРОЯ", text);
-        Assert.Contains("Класс: Воин · Ближний боец", text);
-        Assert.Contains("Характеристики: HP 40, MP 8, Атака 10, Защита 4, Скорость 5", text);
-        Assert.Contains("Навык: «Тяжёлый удар» · стоимость 2 MP", text);
-        Assert.Contains("Зелья маны на старте: 2", text);
-        Assert.Contains("▸ [ Назад ]", text);
-
-        controller.HandleKey(TestKeys.Escape);
-        Assert.Equal(AppScreen.MainMenu, controller.CurrentScreen);
-
-        controller.HandleKey(TestKeys.Enter);
+        GameController controller = new(TestBalance.Create(), () => 42);
+        controller.HandleKey(TestKeys.Digit('1'));
         controller.HandleKey(TestKeys.Digit('2'));
-        Assert.Equal(AppScreen.HeroCard, controller.CurrentScreen);
-        Assert.Contains("Класс: Маг · Стеклянная пушка", RenderText(controller));
 
-        controller.HandleKey(TestKeys.Enter);
-        Assert.Equal(AppScreen.MainMenu, controller.CurrentScreen);
+        Assert.Equal(AppScreen.Battle, controller.CurrentScreen);
+        string text = RenderText(controller);
+        Assert.Contains("Герой", text);
+        Assert.Contains("Маг, ур. 1", text);
+        Assert.Contains("Враг: Скелет · волна 1", text);
+        Assert.Contains("Лог боя", text);
+        Assert.Contains("[1] Атака", text);
+        Assert.Contains("[2] Навык «Огненный шар» (3 MP)", text);
+        Assert.Contains("[3] Зелье маны (2)", text);
     }
 
     [Fact]
-    public void ClassSelect_DigitKey_SelectsClassAndOpensHeroCard()
+    public void ClassSelect_DigitKey_StartsBattleWithSelectedClass()
     {
-        GameController controller = new(TestBalance.Create());
+        GameController controller = new(TestBalance.Create(), () => 42);
         controller.HandleKey(TestKeys.Enter);
 
         controller.HandleKey(TestKeys.Digit('3'));
 
         Assert.Equal(2, controller.SelectedClassIndex);
-        Assert.Equal(AppScreen.HeroCard, controller.CurrentScreen);
+        Assert.Equal(AppScreen.Battle, controller.CurrentScreen);
         string text = RenderText(controller);
-        Assert.Contains("Класс: Жрец", text);
+        Assert.Contains("Жрец, ур. 1", text);
         Assert.Contains("Исцеление", text);
     }
 
     [Theory]
     [InlineData(AppScreen.MainMenu)]
     [InlineData(AppScreen.ClassSelect)]
-    [InlineData(AppScreen.HeroCard)]
+    [InlineData(AppScreen.Battle)]
+    [InlineData(AppScreen.Pause)]
+    [InlineData(AppScreen.Reward)]
     [InlineData(AppScreen.Placeholder)]
     public void CtrlC_QuitsFromAnyScreen(AppScreen screen)
     {
-        GameController controller = new(TestBalance.Create());
-        controller.HandleKey(TestKeys.Digit('1'));
-
-        if (screen == AppScreen.HeroCard)
-        {
-            controller.HandleKey(TestKeys.Enter);
-        }
-        else if (screen == AppScreen.MainMenu)
-        {
-            controller.HandleKey(TestKeys.Escape);
-        }
-        else if (screen == AppScreen.Placeholder)
-        {
-            controller.HandleKey(TestKeys.Escape);
-            controller.HandleKey(TestKeys.Digit('2'));
-        }
+        GameController controller = new(TestBalance.Create(), () => 42);
+        NavigateTo(controller, screen);
 
         Assert.Equal(screen, controller.CurrentScreen);
 
         controller.HandleKey(TestKeys.CtrlC);
 
         Assert.True(controller.ShouldQuit);
+    }
+
+    [Fact]
+    public void CtrlC_QuitsFromDefeatScreen()
+    {
+        GameController controller = new(
+            TestBalance.CreateWithSkeleton(new StatBlock(100, 0, 100, 0, 10)),
+            () => 42);
+        controller.HandleKey(TestKeys.Digit('1'));
+        controller.HandleKey(TestKeys.Enter);
+
+        Assert.Equal(AppScreen.Defeat, controller.CurrentScreen);
+
+        controller.HandleKey(TestKeys.CtrlC);
+
+        Assert.True(controller.ShouldQuit);
+    }
+
+    private static void NavigateTo(GameController controller, AppScreen screen)
+    {
+        switch (screen)
+        {
+            case AppScreen.MainMenu:
+                break;
+            case AppScreen.Placeholder:
+                controller.HandleKey(TestKeys.Digit('2'));
+                break;
+            case AppScreen.ClassSelect:
+                controller.HandleKey(TestKeys.Digit('1'));
+                break;
+            case AppScreen.Battle:
+                controller.HandleKey(TestKeys.Digit('1'));
+                controller.HandleKey(TestKeys.Enter);
+                break;
+            case AppScreen.Pause:
+                NavigateTo(controller, AppScreen.Battle);
+                controller.HandleKey(TestKeys.Escape);
+                break;
+            case AppScreen.Reward:
+                NavigateTo(controller, AppScreen.Battle);
+                controller.HandleKey(TestKeys.Digit('1'));
+                controller.HandleKey(TestKeys.Digit('1'));
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(screen), screen, "Экран не поддерживается в этом тесте.");
+        }
     }
 
     private static string RenderText(GameController controller)

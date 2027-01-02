@@ -5,7 +5,7 @@ namespace Heroes.Cli.Screens;
 /// <summary>Экран-заглушка с сообщением и возвратом в меню (Этап 7: сохранения и рекорды).</summary>
 public static class MessageScreen
 {
-    public static Canvas Render(int width, int height, string title, string message)
+    public static Canvas Render(int width, int height, string title, string message, string? hint = null)
     {
         Canvas canvas = new(width, height);
         ScreenLayout.WriteCentered(canvas, 1, title, AnsiStyle.Accent);
@@ -23,7 +23,7 @@ public static class MessageScreen
             canvas.Write(boxX + 2, boxY + 1 + i, lines[i], AnsiStyle.Normal);
         }
 
-        ScreenLayout.WriteHint(canvas, "Enter / Esc — назад в меню");
+        ScreenLayout.WriteHint(canvas, hint ?? "Enter / Esc — назад в меню");
 
         return canvas;
     }

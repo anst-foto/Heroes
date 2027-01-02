@@ -6,7 +6,13 @@ internal static class TestKeys
 
     public static ConsoleKeyInfo Down => new('\0', ConsoleKey.DownArrow, false, false, false);
 
+    public static ConsoleKeyInfo Left => new('\0', ConsoleKey.LeftArrow, false, false, false);
+
+    public static ConsoleKeyInfo Right => new('\0', ConsoleKey.RightArrow, false, false, false);
+
     public static ConsoleKeyInfo Enter => new('\r', ConsoleKey.Enter, false, false, false);
+
+    public static ConsoleKeyInfo Space => new(' ', ConsoleKey.Spacebar, false, false, false);
 
     public static ConsoleKeyInfo Escape => new('\u001b', ConsoleKey.Escape, false, false, false);
 

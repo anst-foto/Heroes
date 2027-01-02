@@ -1,10 +1,13 @@
 namespace Heroes.Cli.App;
 
-/// <summary>Экраны TUI-каркаса этапа 5.</summary>
+/// <summary>Экраны приложения: меню, выбор класса, бой, пауза, награда и поражение.</summary>
 public enum AppScreen
 {
     MainMenu,
     Placeholder,
     ClassSelect,
-    HeroCard,
+    Battle,
+    Pause,
+    Reward,
+    Defeat,
 }

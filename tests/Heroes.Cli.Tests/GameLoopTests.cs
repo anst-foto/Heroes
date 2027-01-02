@@ -9,7 +9,7 @@ public class GameLoopTests
     {
         FakeTerminal terminal = new(80, 24, TestKeys.CtrlC);
 
-        int exitCode = CliApplication.Run(TestBalance.Create(), terminal);
+        int exitCode = CliApplication.Run(TestBalance.Create(), terminal, TestGame.CreateTempDirectory());
 
         Assert.Equal(0, exitCode);
         Assert.True(terminal.Disposed);
@@ -22,7 +22,7 @@ public class GameLoopTests
     {
         FakeTerminal terminal = new(80, 24, TestKeys.Digit('5'));
 
-        int exitCode = CliApplication.Run(TestBalance.Create(), terminal);
+        int exitCode = CliApplication.Run(TestBalance.Create(), terminal, TestGame.CreateTempDirectory());
 
         Assert.Equal(0, exitCode);
         Assert.True(terminal.Disposed);
@@ -31,7 +31,7 @@ public class GameLoopTests
     [Fact]
     public void GameLoop_TooSmallTerminal_ShowsStubAndIgnoresRegularKeys()
     {
-        GameController controller = new(TestBalance.Create());
+        GameController controller = TestGame.CreateController();
         FakeTerminal terminal = new(40, 10, TestKeys.Down, TestKeys.CtrlC);
 
         using (terminal)
@@ -51,7 +51,7 @@ public class GameLoopTests
     [Fact]
     public void GameLoop_ResizeFromTooSmallToMinimum_RendersCurrentScreen()
     {
-        GameController controller = new(TestBalance.Create());
+        GameController controller = TestGame.CreateController();
         FakeTerminal terminal = new(40, 10)
         {
             AfterRender = t =>
@@ -93,7 +93,7 @@ public class GameLoopTests
             TestKeys.Escape,
             TestKeys.Digit('5'));
 
-        int exitCode = CliApplication.Run(TestBalance.Create(), terminal);
+        int exitCode = CliApplication.Run(TestBalance.Create(), terminal, TestGame.CreateTempDirectory());
 
         Assert.Equal(0, exitCode);
         Assert.True(terminal.Disposed);
@@ -113,7 +113,7 @@ public class GameLoopTests
             TestKeys.Digit('3'),
             TestKeys.Digit('5'));
 
-        int exitCode = CliApplication.Run(TestBalance.Create(), terminal);
+        int exitCode = CliApplication.Run(TestBalance.Create(), terminal, TestGame.CreateTempDirectory());
 
         Assert.Equal(0, exitCode);
         Assert.True(terminal.Disposed);

@@ -268,7 +268,7 @@ public class BattleFlowTests
     }
 
     [Fact]
-    public void Battle_Victory_ShowsRewardWithLevelUpAndNoRecordYet()
+    public void Battle_Victory_ShowsRewardWithLevelUpAndNewRecord()
     {
         GameController controller = CreateController();
         StartBattle(controller);
@@ -288,8 +288,7 @@ public class BattleFlowTests
         Assert.Contains("▸ 1. В следующий бой", text);
         Assert.Contains("2. Сохранить в слот", text);
         Assert.Contains("3. В главное меню", text);
-        Assert.DoesNotContain("Рекорд", text);
-        Assert.DoesNotContain("Новый рекорд!", text);
+        Assert.Contains("Рекорд: 1 волн (Воин) — Новый рекорд!", text);
 
         Hero hero = controller.CurrentCombat!.Hero;
         Assert.Equal(2, hero.Level);
@@ -346,20 +345,20 @@ public class BattleFlowTests
     }
 
     [Fact]
-    public void Reward_SavePlaceholder_ShowsMessageAndReturnsToReward()
+    public void Reward_SaveItem_OpensManualSlotsAndEscapeReturnsToReward()
     {
         GameController controller = CreateController();
         WinFirstWave(controller);
 
         controller.HandleKey(TestKeys.Digit('2'));
 
-        Assert.Equal(AppScreen.Placeholder, controller.CurrentScreen);
+        Assert.Equal(AppScreen.Slots, controller.CurrentScreen);
         string text = RenderText(controller);
-        Assert.Contains("Сохранить в слот", text);
-        Assert.Contains("этапе 7", text);
-        Assert.Contains("назад к награде", text);
+        Assert.Contains("СОХРАНИТЬ В СЛОТ", text);
+        Assert.Contains("Слот 1", text);
+        Assert.Contains("Пусто", text);
 
-        controller.HandleKey(TestKeys.Enter);
+        controller.HandleKey(TestKeys.Escape);
 
         Assert.Equal(AppScreen.Reward, controller.CurrentScreen);
         text = RenderText(controller);
@@ -464,30 +463,43 @@ public class BattleFlowTests
     }
 
     [Fact]
-    public void Defeat_LoadPlaceholder_ReturnsToDefeat()
+    public void Defeat_LoadItem_OpensSlotsAndEscapeReturnsToDefeat()
     {
         GameController controller = CreateDefeatedController();
 
         controller.HandleKey(TestKeys.Digit('2'));
 
-        Assert.Equal(AppScreen.Placeholder, controller.CurrentScreen);
+        Assert.Equal(AppScreen.Slots, controller.CurrentScreen);
         string text = RenderText(controller);
-        Assert.Contains("Загрузить слот", text);
-        Assert.Contains("этапе 7", text);
-        Assert.Contains("назад к поражению", text);
+        Assert.Contains("ЗАГРУЗИТЬ СОХРАНЕНИЕ", text);
+        Assert.Contains("Автослот «до боя»", text);
+        Assert.Contains("Слот 1", text);
+        Assert.Contains("Пусто", text);
 
-        controller.HandleKey(TestKeys.Enter);
+        controller.HandleKey(TestKeys.Escape);
 
         Assert.Equal(AppScreen.Defeat, controller.CurrentScreen);
         Assert.Contains("ПОРАЖЕНИЕ", RenderText(controller));
     }
 
     [Fact]
-    public void Defeat_NewGame_ReturnsToClassSelectAndStartsWaveOne()
+    public void Defeat_NewGame_RequiresOverwriteConfirmationAndStartsWaveOne()
     {
         GameController controller = CreateDefeatedController();
 
         controller.HandleKey(TestKeys.Digit('3'));
+        Assert.Equal(AppScreen.Defeat, controller.CurrentScreen);
+        string text = RenderText(controller);
+        Assert.Contains("Начать новую игру?", text);
+        Assert.Contains("Автосохранения текущего забега будут", text);
+
+        controller.HandleKey(TestKeys.Enter);
+        Assert.Equal(AppScreen.Defeat, controller.CurrentScreen);
+        Assert.DoesNotContain("Начать новую игру?", RenderText(controller));
+
+        controller.HandleKey(TestKeys.Digit('3'));
+        controller.HandleKey(TestKeys.Right);
+        controller.HandleKey(TestKeys.Enter);
 
         Assert.Equal(AppScreen.ClassSelect, controller.CurrentScreen);
         Assert.Equal(0, controller.SelectedClassIndex);
@@ -513,7 +525,7 @@ public class BattleFlowTests
     private static GameController CreateController(
         Heroes.Core.Balance.BalanceConfig? balance = null)
     {
-        return new GameController(balance ?? TestBalance.Create(), () => 42);
+        return TestGame.CreateController(balance);
     }
 
     private static GameController CreateDefeatedController()

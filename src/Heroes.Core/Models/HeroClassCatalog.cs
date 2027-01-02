@@ -8,6 +8,18 @@ namespace Heroes.Core.Models;
 /// </summary>
 public static class HeroClassCatalog
 {
+    /// <summary>Название класса по его идентификатору (фиксированное спецификацией).</summary>
+    public static string GetName(HeroClassId id)
+    {
+        return id switch
+        {
+            HeroClassId.Warrior => "Воин",
+            HeroClassId.Mage => "Маг",
+            HeroClassId.Priest => "Жрец",
+            _ => "Неизвестный класс"
+        };
+    }
+
     /// <summary>Возвращает три класса героя: Воин, Маг, Жрец.</summary>
     public static IReadOnlyList<HeroClassDefinition> All(BalanceConfig balance)
     {

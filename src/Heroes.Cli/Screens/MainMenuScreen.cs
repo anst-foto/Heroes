@@ -14,7 +14,7 @@ public static class MainMenuScreen
         "Выход"
     ];
 
-    public static Canvas Render(int width, int height, int selectedIndex)
+    public static Canvas Render(int width, int height, int selectedIndex, bool continueAvailable = true)
     {
         Canvas canvas = new(width, height);
         int titleY = Math.Max(1, height / 2 - 5);
@@ -27,10 +27,13 @@ public static class MainMenuScreen
 
         for (int i = 0; i < Items.Count; i++)
         {
-            bool selected = i == selectedIndex;
+            bool enabled = i != 1 || continueAvailable;
+            bool selected = i == selectedIndex && enabled;
             string prefix = selected ? "▸ " : "  ";
-            string text = $"{prefix}{i + 1}. {Items[i]}";
-            canvas.Write(menuX, menuY + i, text, selected ? AnsiStyle.Selected : AnsiStyle.Normal);
+            string suffix = enabled ? string.Empty : " — нет сохранения";
+            string text = $"{prefix}{i + 1}. {Items[i]}{suffix}";
+            AnsiStyle style = selected ? AnsiStyle.Selected : enabled ? AnsiStyle.Normal : AnsiStyle.Muted;
+            canvas.Write(menuX, menuY + i, text, style);
         }
 
         ScreenLayout.WriteHint(

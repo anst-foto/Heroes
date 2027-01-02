@@ -14,9 +14,26 @@ public class BalanceConfigTests
 
         BalanceConfig config = BalanceConfig.Load(path);
 
-        Assert.Equal(new StatBlock(0, 0, 0, 0, 0), config.Classes.Warrior.BaseStats);
-        Assert.Equal(new StatGrowth(0, 0, 0, 0, 0), config.Classes.Mage.Growth);
+        Assert.Equal(new StatBlock(40, 8, 9, 6, 5), config.Classes.Warrior.BaseStats);
+        Assert.Equal(new StatGrowth(4, 1, 2, 1, 1), config.Classes.Mage.Growth);
         Assert.NotNull(config.Classes.Priest.Skill);
+    }
+
+    [Fact]
+    public void Defaults_MatchShippedBalanceJson()
+    {
+        string root = FindRepositoryRoot();
+        BalanceConfig fromFile = BalanceConfig.Load(Path.Combine(root, "src", "Heroes.Cli", "balance.json"));
+        BalanceConfig defaults = new();
+        JsonSerializerOptions options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+        Assert.Equal(JsonSerializer.Serialize(defaults, options), JsonSerializer.Serialize(fromFile, options));
+        Assert.Equal(new StatBlock(32, 22, 11, 3, 6), defaults.Classes.Mage.BaseStats);
+        Assert.Equal(0.5, defaults.Classes.Priest.Skill.HealFraction);
+        Assert.Equal(8, defaults.Potions.ManaRestore);
+        Assert.Equal(25, defaults.Experience.BaseXp);
+        Assert.Equal(15, defaults.Experience.StepXp);
+        Assert.Equal(8, defaults.Enemies.Golem.Growth.HpPerWave);
     }
 
     [Fact]
@@ -40,7 +57,7 @@ public class BalanceConfigTests
         Assert.Equal(new StatGrowth(5, 1, 2, 1, 1), config.Classes.Warrior.Growth);
         Assert.Equal(3, config.Classes.Warrior.Skill.ManaCost);
         Assert.Equal(1.5, config.Classes.Warrior.Skill.PowerMultiplier);
-        Assert.Equal(new StatBlock(0, 0, 0, 0, 0), config.Classes.Mage.BaseStats);
+        Assert.Equal(new StatBlock(32, 22, 11, 3, 6), config.Classes.Mage.BaseStats);
     }
 
     [Fact]
@@ -57,7 +74,7 @@ public class BalanceConfigTests
 
             Assert.Equal(4, config.Classes.Priest.Skill.ManaCost);
             Assert.Equal(0.3, config.Classes.Priest.Skill.HealFraction);
-            Assert.Equal(new StatBlock(0, 0, 0, 0, 0), config.Classes.Warrior.BaseStats);
+            Assert.Equal(new StatBlock(40, 8, 9, 6, 5), config.Classes.Warrior.BaseStats);
         }
         finally
         {
@@ -136,5 +153,22 @@ public class BalanceConfigTests
     public void Parse_InvalidJson_ThrowsJsonException()
     {
         Assert.ThrowsAny<JsonException>(() => BalanceConfig.Parse("{"));
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+
+        while (directory is not null)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "Heroes.slnx")))
+            {
+                return directory.FullName;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new InvalidOperationException("Не найден корень репозитория (Heroes.slnx).");
     }
 }

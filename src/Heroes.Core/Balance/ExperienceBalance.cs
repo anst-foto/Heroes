@@ -4,8 +4,8 @@ namespace Heroes.Core.Balance;
 public sealed class ExperienceBalance
 {
     /// <summary>Базовый порог опыта для перехода с 1-го уровня на 2-й (baseXp).</summary>
-    public int BaseXp { get; init; }
+    public int BaseXp { get; init; } = 25;
 
     /// <summary>Прирост порога за каждый следующий уровень (stepXp).</summary>
-    public int StepXp { get; init; }
+    public int StepXp { get; init; } = 15;
 }
